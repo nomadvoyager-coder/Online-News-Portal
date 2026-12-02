@@ -11,7 +11,34 @@
   - Implemented `backend/src/config/env.js`, `backend/src/utils/errors.js` (`AppError`), `backend/src/middleware/errorHandler.js`, `backend/src/app.js` (`createApp()`, request logger, `200kb` JSON limit, `GET /api/health`, JSON `404 NOT_FOUND` for unknown `/api/*`), and `backend/src/server.js`.
   - Wrote and ran `backend/tests/b0-health.test.js` (TDD RED then GREEN; 4/4 tests passing) and verified live `npm start` boot + `GET /api/health` (`200 {"status":"ok"}`) + `GET /api/nope` (`404 {"error":{"code":"NOT_FOUND","message":"Endpoint not found"}}`).
 - **Partly done:** None.
-- **Not done:** B1–B4 (upcoming milestones).
+- **Not done:** B2–B4 (upcoming milestones).
+
+## Milestone B1 — Database Connection, Seed Data & Auth (A1–A6)
+
+### Status
+- **Done:**
+  - Implemented `backend/src/db/connection.js` (`resolveDbPath`, `initDb`, `getDb`, `closeDb`) with `PRAGMA foreign_keys = ON`, `env.repoRoot`-relative path resolution (preserving `:memory:`), and automatic parent directory creation.
+  - Implemented `backend/src/utils/time.js` (`nowIso`, `daysAgoIso`, `minutesAgoIso`) and `backend/src/db/seed.js` (`seedIfEmpty`) + `backend/src/db/seedReset.js` (`npm run seed:reset`, refusing in `production`) per `06-seed-data.md` (5 users, 8 categories, 12 articles, tags, interactions, production password env/random-log rules).
+  - Implemented `backend/src/utils/validate.js` (`parsePositiveIntId`, `validateRegisterBody`, `validateLoginBody`, `validateGoogleBody`).
+  - Implemented `backend/src/middleware/auth.js` (`requireAuth`, `optionalAuth`, `requireRole`).
+  - Implemented `backend/src/repositories/userRepository.js`, `backend/src/services/userManagement.js` (including Google `OAuth2Client.verifyIdToken` transaction flow), and `backend/src/routes/auth.js` (`POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/google`, `GET /api/auth/config`).
+  - Updated `backend/src/app.js` to accept `{ db, googleClientId, jwtSecret, jwtExpiresIn, oauthClient, seed }`, auto-seed on startup when empty, and mount `/api/auth`.
+  - Wrote and ran `backend/tests/b1-auth.test.js` (TDD RED then GREEN; 17/17 tests passing; 21/21 total backend tests passing) and verified `npm run seed:reset`.
+- **Partly done:** None.
+- **Not done:** B2–B4 (upcoming milestones).
+
+### Commands & Output (trimmed)
+```text
+$ cd backend && npx vitest run tests/b1-auth.test.js   # (RED)
+FAIL tests/b1-auth.test.js — Error: Cannot find module '../src/db/connection.js'
+
+$ npm test && npm run seed:reset   # (GREEN)
+✓ tests/b0-health.test.js (4 tests)
+✓ tests/b1-auth.test.js (17 tests)
+Test Files  2 passed (2)
+Tests       21 passed (21)
+Database reset and seeded at /Users/mdshagillakhtar/Developer/NEWS/data/onp.sqlite
+```
 
 ### Commands & Output (trimmed)
 ```text

@@ -1,12 +1,28 @@
 import express from 'express';
+import { env } from './config/env.js';
+import { getDb } from './db/connection.js';
+import { seedIfEmpty } from './db/seed.js';
+import { createAuthRouter } from './routes/auth.js';
 import { AppError } from './utils/errors.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 /**
  * Builds and configures the Express application.
  */
-export function createApp() {
+export function createApp(options = {}) {
+  const db = options.db || getDb();
+  const googleClientId =
+    options.googleClientId !== undefined ? options.googleClientId : env.googleClientId;
+  const jwtSecret = options.jwtSecret || env.jwtSecret;
+  const jwtExpiresIn = options.jwtExpiresIn || env.jwtExpiresIn;
+
+  if (options.seed !== false) {
+    seedIfEmpty(db);
+  }
+
   const app = express();
+  app.locals.db = db;
+  app.locals.jwtSecret = jwtSecret;
 
   app.use((req, res, next) => {
     const start = process.hrtime.bigint();
@@ -23,6 +39,17 @@ export function createApp() {
   app.get('/api/health', (_req, res) => {
     res.status(200).json({ status: 'ok' });
   });
+
+  app.use(
+    '/api/auth',
+    createAuthRouter({
+      db,
+      googleClientId,
+      jwtSecret,
+      jwtExpiresIn,
+      oauthClient: options.oauthClient,
+    })
+  );
 
   app.use('/api', (_req, _res, next) => {
     next(new AppError(404, 'NOT_FOUND', 'Endpoint not found'));
