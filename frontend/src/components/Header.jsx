@@ -97,6 +97,7 @@ export function Header({ categories, drawerOpen, onOpenDrawer, menuButtonRef }) 
         <div className="masthead-date">
           <span className="utility-date-full">{dates.full}</span>
           <span className="utility-date-short">{dates.short}</span>
+          <span className="masthead-edition">Daily Edition</span>
         </div>
 
         <div className="masthead">
