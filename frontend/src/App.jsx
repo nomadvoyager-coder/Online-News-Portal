@@ -1,19 +1,17 @@
 import { Route, Routes } from 'react-router-dom';
 import { GuestOnly, RequireRole } from './auth/RouteGuards.jsx';
 import { Layout } from './components/Layout.jsx';
+import { ArticleEditorPage } from './pages/ArticleEditorPage.jsx';
 import { ArticlePage } from './pages/ArticlePage.jsx';
 import { FrontPage } from './pages/FrontPage.jsx';
+import { JournalistArticlePage } from './pages/JournalistArticlePage.jsx';
+import { JournalistDashboard } from './pages/JournalistDashboard.jsx';
+import { LoginPage } from './pages/LoginPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
+import { PublisherQueuePage } from './pages/PublisherQueuePage.jsx';
+import { PublisherReviewPage } from './pages/PublisherReviewPage.jsx';
+import { RegisterPage } from './pages/RegisterPage.jsx';
 import { SearchPage } from './pages/SearchPage.jsx';
-
-function PlaceholderPage({ title, description }) {
-  return (
-    <section className="desk-panel">
-      <h1>{title}</h1>
-      <p>{description}</p>
-    </section>
-  );
-}
 
 export function App() {
   return (
@@ -26,10 +24,7 @@ export function App() {
           path="/login"
           element={
             <GuestOnly>
-              <PlaceholderPage
-                title="Log in"
-                description="Log in placeholder — implemented in Milestone F1."
-              />
+              <LoginPage />
             </GuestOnly>
           }
         />
@@ -37,10 +32,7 @@ export function App() {
           path="/register"
           element={
             <GuestOnly>
-              <PlaceholderPage
-                title="Create account"
-                description="Create account placeholder — implemented in Milestone F1."
-              />
+              <RegisterPage />
             </GuestOnly>
           }
         />
@@ -48,10 +40,7 @@ export function App() {
           path="/journalist"
           element={
             <RequireRole roles={['journalist']}>
-              <PlaceholderPage
-                title="My articles"
-                description="Journalist desk placeholder — implemented in Milestone F2."
-              />
+              <JournalistDashboard />
             </RequireRole>
           }
         />
@@ -59,10 +48,7 @@ export function App() {
           path="/journalist/new"
           element={
             <RequireRole roles={['journalist']}>
-              <PlaceholderPage
-                title="New article"
-                description="Article composer placeholder — implemented in Milestone F2."
-              />
+              <ArticleEditorPage mode="new" />
             </RequireRole>
           }
         />
@@ -70,10 +56,7 @@ export function App() {
           path="/journalist/articles/:id"
           element={
             <RequireRole roles={['journalist']}>
-              <PlaceholderPage
-                title="My article"
-                description="Journalist preview placeholder — implemented in Milestone F2."
-              />
+              <JournalistArticlePage />
             </RequireRole>
           }
         />
@@ -81,10 +64,7 @@ export function App() {
           path="/journalist/articles/:id/edit"
           element={
             <RequireRole roles={['journalist']}>
-              <PlaceholderPage
-                title="Edit article"
-                description="Edit article placeholder — implemented in Milestone F2."
-              />
+              <ArticleEditorPage mode="edit" />
             </RequireRole>
           }
         />
@@ -92,10 +72,7 @@ export function App() {
           path="/publisher"
           element={
             <RequireRole roles={['publisher']}>
-              <PlaceholderPage
-                title="Review queue"
-                description="Publisher queue placeholder — implemented in Milestone F2."
-              />
+              <PublisherQueuePage />
             </RequireRole>
           }
         />
@@ -103,10 +80,7 @@ export function App() {
           path="/publisher/articles/:id"
           element={
             <RequireRole roles={['publisher']}>
-              <PlaceholderPage
-                title="Review article"
-                description="Publisher review placeholder — implemented in Milestone F2."
-              />
+              <PublisherReviewPage />
             </RequireRole>
           }
         />

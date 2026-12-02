@@ -29,3 +29,24 @@
 - `cd frontend && npm run build`: passed (52 modules transformed, Vite production build succeeded in 127ms).
 - `cd frontend && npm test`: passed (`vitest run --passWithNoTests`).
 - Token & safety checks: zero hard-coded hex colours outside `tokens.css`, zero `dangerouslySetInnerHTML`, all `font-family` declarations use `--font-display`, `--font-ui`, or `--font-accent`.
+
+
+## Milestone F2: Auth Pages & Journalist/Publisher Panels (S4–S11) — DONE
+
+### Summary
+- Implemented `src/components/GoogleSignInSection.jsx`, `src/pages/LoginPage.jsx` (S4), and `src/pages/RegisterPage.jsx` (S5), plus `getPostLoginPath` in `src/auth/RouteGuards.jsx`:
+  - `GET /api/auth/config` gates the Google Sign-In section; loads `https://accounts.google.com/gsi/client` in JS callback mode and posts `credential` to `POST /api/auth/google` (`A5`) with 401/503 error handling.
+  - Validates `next` query param (starts with `/` and not `//`), falling back to role-based defaults (`/` for Reader, `/journalist` for Journalist, `/publisher` for Publisher).
+  - Register checks password confirmation client-side without sending it to `A1`, and displays `USERNAME_TAKEN` under the username input.
+- Implemented Journalist panel:
+  - `src/pages/JournalistDashboard.jsx` (S6): status filter tabs (`All`, `Draft`, `Pending review`, `Changes requested`, `Published`, `Rejected`), 100-char review note preview for rejected/changes-requested rows, status-dependent actions (`View`, `Edit`, `Submit/Resubmit for review`, `Recall`, `Open public page`, `Delete` with confirm dialog), `409` status-changed toast + reload, and pagination.
+  - `src/pages/ArticleEditorPage.jsx` (S7 & S9): category select from `P1`, 20,000-char content counter, tag chip input (Enter/comma, max 5, 2–30 chars), `Save draft` (`J1`), `Save changes` (`J4`), `Submit/Resubmit for review` (`J5`) with safe-failure navigation/retention on S9 so user text is never lost, and Publisher feedback box on S9 for `modification_required`.
+  - `src/pages/JournalistArticlePage.jsx` (S8): read-only preview with drop-cap body, status chip, Publisher feedback box (`review_note` + `reviewed_at`), and status-dependent actions.
+- Implemented Publisher panel:
+  - `src/pages/PublisherQueuePage.jsx` (S10): oldest-first paginated queue (`R1`) with clickable rows and `View` buttons.
+  - `src/pages/PublisherReviewPage.jsx` (S11): read-only review article (`R2`), sticky/fixed bottom action bar (`Accept`, `Request changes`, `Reject`), `Publish this article now?` confirm dialog (`R3`), accessible reason modal with 5–1000 char validation (`R4`/`R5`), and `409`/`404` redirect to `/publisher` with `"This article is no longer pending."` toast.
+- Wired all S4–S11 routes in `src/App.jsx` and added auth/desk/editor/review styles to `src/styles/pages.css` using only CSS tokens and the three font families.
+
+### Verification
+- `cd frontend && npm run build`: passed (60 modules transformed, Vite production build succeeded in 139ms).
+- Token & safety checks: zero hard-coded hex colours outside `tokens.css`, zero `dangerouslySetInnerHTML`.

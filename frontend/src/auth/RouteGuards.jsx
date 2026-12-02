@@ -1,6 +1,15 @@
-import { Link, Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from './AuthContext.jsx';
 import { ERROR_MESSAGES } from '../labels.js';
+
+export function getPostLoginPath(user, nextParam) {
+  if (typeof nextParam === 'string' && nextParam.startsWith('/') && !nextParam.startsWith('//')) {
+    return nextParam;
+  }
+  if (user?.role === 'journalist') return '/journalist';
+  if (user?.role === 'publisher') return '/publisher';
+  return '/';
+}
 
 export function RequireRole({ roles, children }) {
   const { user } = useAuth();
@@ -30,9 +39,10 @@ export function RequireRole({ roles, children }) {
 
 export function GuestOnly({ children }) {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
 
   if (user) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={getPostLoginPath(user, searchParams.get('next'))} replace />;
   }
 
   return children;
