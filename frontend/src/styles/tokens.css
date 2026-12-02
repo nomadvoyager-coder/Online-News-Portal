@@ -1,0 +1,53 @@
+:root {
+  --paper: #e9e5dc;
+  --paper-light: #f2efe8;
+  --paper-shade: #ddd8cc;
+  --ink: #16140f;
+  --ink-soft: #4a463e;
+  --crimson: #b3122b;
+  --crimson-dark: #8f0f22;
+  --blush: #f1d9d3;
+  --rule: rgba(22, 20, 15, 0.22);
+
+  /* Surface & interaction tokens derived from the palette */
+  --ink-hover: #2b2822;
+  --white: #ffffff;
+  --surface-tint: rgba(255, 255, 255, 0.35);
+  --surface-input: rgba(255, 255, 255, 0.55);
+  --surface-desk: rgba(242, 239, 232, 0.7);
+  --surface-nav: rgba(233, 229, 220, 0.94);
+  --surface-hero: rgba(241, 217, 211, 0.78);
+  --border-input: rgba(22, 20, 15, 0.55);
+  --border-image: rgba(22, 20, 15, 0.25);
+  --backdrop: rgba(22, 20, 15, 0.45);
+  --shadow-print: rgba(22, 20, 15, 0.15);
+  --paper-light-glow: rgba(255, 255, 255, 0.50);
+  --paper-warm-glow: rgba(110, 92, 60, 0.10);
+  --sheet-grid: rgba(22, 20, 15, 0.045);
+  --toast-success: #2e7d4f;
+
+  --st-draft-bg: #dcd8ce;     --st-draft-fg: #4a463e;
+  --st-pending-bg: #f1e1b5;   --st-pending-fg: #6e4a00;
+  --st-published-bg: #d3e6d8; --st-published-fg: #1b5535;
+  --st-rejected-bg: #f1cfd2;  --st-rejected-fg: #8f0f22;
+  --st-changes-bg: #f3d9c2;   --st-changes-fg: #7a3300;
+
+  --font-display: "Instrument Serif", "Times New Roman", Georgia, serif;
+  --font-ui: "Inter Variable", InterVariable, Inter, "Helvetica Neue", Arial, sans-serif;
+  --font-accent: Poppins, "Inter Variable", Inter, "Helvetica Neue", Arial, sans-serif;
+
+  --maxw: 1240px;
+  --gutter: 24px;
+  --radius: 2px;
+  --nav-h: 56px;
+  --tap: 44px;
+
+  /* newsprint grain: percent-encode < > # in the final data URI for Safari */
+  --grain: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.24  0 0 0 0 0.20  0 0 0 0 0.13  0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.32'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: 16px;
+  }
+}

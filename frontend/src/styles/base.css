@@ -1,0 +1,175 @@
+:root {
+  font-family: var(--font-ui);
+  font-feature-settings: 'liga' 1, 'calt' 1;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 17px;
+  line-height: 1.7;
+  background-color: var(--paper);
+  background-image:
+    var(--grain),
+    radial-gradient(1100px 700px at 12% -5%, var(--paper-light-glow), transparent 62%),
+    radial-gradient(900px 650px at 105% 105%, var(--paper-warm-glow), transparent 60%);
+  background-repeat: repeat, no-repeat, no-repeat;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+/* Faint 12-column rhythm, desktop only, on the content sheet */
+.sheet {
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 1024px) {
+  .sheet {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    background-image: repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent calc(100% / 12 - 1px),
+      var(--sheet-grid) calc(100% / 12 - 1px),
+      var(--sheet-grid) calc(100% / 12)
+    );
+    border-left: 1px solid var(--rule);
+    border-right: 1px solid var(--rule);
+  }
+}
+
+.sheet-main {
+  flex: 1 0 auto;
+  padding: var(--gutter);
+}
+
+/* Typography defaults */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+  margin: 0;
+  color: var(--ink);
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--crimson);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-ui);
+  color: inherit;
+}
+
+/* Keyboard focus */
+:focus-visible {
+  outline: 2px solid var(--crimson);
+  outline-offset: 2px;
+}
+
+/* Skip link */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 1000;
+  background: var(--ink);
+  color: var(--paper-light);
+  padding: 10px 16px;
+  font-family: var(--font-accent);
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: var(--radius);
+}
+
+.skip-link:focus {
+  left: 12px;
+  top: 12px;
+}
+
+/* Screen-reader only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Motion: orchestrated front-page masthead entrance */
+@keyframes mastheadFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes doubleRuleDraw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes navFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.is-front-page .masthead-wordmark {
+  animation: mastheadFadeIn 500ms ease-out both;
+}
+
+.is-front-page .masthead-double-rule {
+  transform-origin: center;
+  animation: doubleRuleDraw 700ms ease-out both;
+}
+
+.is-front-page .site-nav-inner {
+  animation: navFadeIn 300ms ease-out 450ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
