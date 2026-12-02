@@ -165,9 +165,18 @@
   align-items: start;
 }
 
+.hero-grid--single {
+  grid-template-columns: 1fr;
+}
+
 .hero-lead {
   padding-right: 24px;
   border-right: 1px solid var(--rule);
+}
+
+.hero-grid--single .hero-lead {
+  padding-right: 0;
+  border-right: none;
 }
 
 .hero-lead-media-link {
@@ -524,6 +533,7 @@
 }
 
 .article-body {
+  display: flow-root;
   font-family: var(--font-ui);
   font-size: 17px;
   line-height: 1.7;

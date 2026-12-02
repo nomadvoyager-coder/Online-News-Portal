@@ -231,28 +231,32 @@ export function JournalistArticlePage() {
       </div>
 
       <header className="article-header">
-        {article.category?.name ? (
-          <span className="article-category">{article.category.name}</span>
-        ) : null}
-        <h1 className="article-title">{article.title}</h1>
-        <div className="article-byline article-byline--detail">
-          <span>Updated {formatDateTime(article.updated_at)}</span>
-          {article.published_at ? (
-            <>
-              <span className="meta-sep" aria-hidden="true" />
-              <span>Published {formatDateTime(article.published_at)}</span>
-            </>
+        <div className="article-container">
+          {article.category?.name ? (
+            <span className="article-category-label">{article.category.name}</span>
+          ) : null}
+          <h1 className="article-headline" data-testid="article-title">
+            {article.title}
+          </h1>
+          <div className="article-byline article-byline--detail">
+            <span>Updated {formatDateTime(article.updated_at)}</span>
+            {article.published_at ? (
+              <>
+                <span className="meta-sep" aria-hidden="true" />
+                <span>Published {formatDateTime(article.published_at)}</span>
+              </>
+            ) : null}
+          </div>
+          {Array.isArray(article.tags) && article.tags.length > 0 ? (
+            <ul className="article-tags" aria-label="Tags">
+              {article.tags.map((tag) => (
+                <li key={tag}>
+                  <span className="tag-chip">{tag}</span>
+                </li>
+              ))}
+            </ul>
           ) : null}
         </div>
-        {Array.isArray(article.tags) && article.tags.length > 0 ? (
-          <ul className="article-tags" aria-label="Tags">
-            {article.tags.map((tag) => (
-              <li key={tag}>
-                <span className="tag-chip">{tag}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
       </header>
 
       <div className="article-media-wrap">
@@ -266,10 +270,14 @@ export function JournalistArticlePage() {
         />
       </div>
 
-      <div className="article-body">
-        {paragraphs.map((para, idx) => (
-          <p key={idx}>{para}</p>
-        ))}
+      <div className="article-container">
+        <div className="article-body">
+          {paragraphs.map((para, idx) => (
+            <p key={idx} className={idx === 0 ? 'article-first-paragraph' : undefined}>
+              {para}
+            </p>
+          ))}
+        </div>
       </div>
 
       <ConfirmDialog

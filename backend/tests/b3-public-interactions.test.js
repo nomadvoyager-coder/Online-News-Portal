@@ -264,5 +264,21 @@ describe('B3: Public feed, search & interactions (P1-P4, I1-I3)', () => {
         .set('Authorization', `Bearer ${ashaToken}`);
       expect(share404.status).toBe(404);
     });
+
+    it('returns 404 NOT_FOUND for unknown /api/articles/* subroutes even without auth', async () => {
+      const unknownGet = await request(app).get('/api/articles/1/unknown');
+      expect(unknownGet.status).toBe(404);
+      expect(unknownGet.body.error.code).toBe('NOT_FOUND');
+
+      const unknownPost = await request(app).post('/api/articles/1/unknown');
+      expect(unknownPost.status).toBe(404);
+      expect(unknownPost.body.error.code).toBe('NOT_FOUND');
+    });
+
+    it('returns 404 NOT_FOUND before pagination validation on non-published article comments', async () => {
+      const res = await request(app).get('/api/articles/7/comments?page=abc');
+      expect(res.status).toBe(404);
+      expect(res.body.error.code).toBe('NOT_FOUND');
+    });
   });
 });

@@ -118,4 +118,17 @@ describe('B3: Comment filter (09-comment-filter.md)', () => {
     expect(checkComment('sh!t!', false).ok).toBe(false);
     expect(checkComment('@idiot', false).ok).toBe(false);
   });
+
+  it('allows country name Niger while still blocking nigger variants', () => {
+    expect(checkComment('Peace talks in Niger continue this week', false)).toEqual({ ok: true });
+    expect(checkComment('nigger', false).ok).toBe(false);
+    expect(checkComment('nigg3r', false).ok).toBe(false);
+    expect(checkComment('n*gger', false).ok).toBe(false);
+  });
+
+  it('rejects leading look-alike combined with trailing punctuation (@sshole!, $hit!, !diot!)', () => {
+    expect(checkComment('@sshole!', false).ok).toBe(false);
+    expect(checkComment('$hit!', false).ok).toBe(false);
+    expect(checkComment('!diot!', false).ok).toBe(false);
+  });
 });

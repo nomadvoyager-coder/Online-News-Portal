@@ -37,10 +37,10 @@ export const newsSearchService = {
 
   listComments(db, rawId, query) {
     const articleId = parsePositiveIntId(rawId);
-    const { page, limit } = validatePaginationQuery(query);
     if (!articleRepository.isPublished(db, articleId)) {
       throw new AppError(404, 'NOT_FOUND', 'Article not found');
     }
+    const { page, limit } = validatePaginationQuery(query);
     const { items, total } = interactionRepository.listComments(db, {
       articleId,
       page,

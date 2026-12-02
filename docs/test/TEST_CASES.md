@@ -1,6 +1,6 @@
 # Test Cases & Requirement Traceability — N.E.W.S
 
-All automated tests run via `npm test` from the repository root (`74` backend tests across `6` suites + `8` frontend tests across `2` suites = `82` passing tests).
+All automated tests run via `npm test` from the repository root (`78` backend tests across `6` suites + `8` frontend tests across `2` suites = `86` passing tests).
 
 ## 1. Functional Requirements (FR)
 
@@ -9,7 +9,7 @@ All automated tests run via `npm test` from the repository root (`74` backend te
 | FR-1.1 | Login | Visitor registers as Reader with unique username & password | `backend/tests/b1-auth.test.js` (`A1: POST /api/auth/register` — success `201`, `USERNAME_TAKEN` `409`, `400` validation) |
 | FR-1.2 | Login | Authenticate by username/password; reject invalid credentials | `backend/tests/b1-auth.test.js` (`A2: POST /api/auth/login` — valid login, `INVALID_CREDENTIALS` `401`) |
 | FR-1.3 | Must | Role-based post-login redirect & route guards | `frontend/tests/route-guards.test.jsx` (Guest → `/login?next=...`, wrong role `403`, `next` redirect, role default redirects) |
-| FR-1.4 | Should | Logged-in user logs out and ends session | `backend/tests/b1-auth.test.js` (`A4: POST /api/auth/logout`); `frontend/src/components/Header.jsx` (`logout-button` clears `onp_token`) |
+| FR-1.4 | Should | Logged-in user logs out and ends session | Client-side token removal per `04-api-contract.md` §1 (`frontend/src/components/Header.jsx` `logout-button` clears `onp_token`); `frontend/tests/route-guards.test.jsx` |
 | FR-1.5 | Login | Google Sign-In creates/serves Reader accounts | `backend/tests/b1-auth.test.js` (`A5: POST /api/auth/google`, `A6: GET /api/auth/config`) |
 | FR-2.1 | Must | Journalist creates article saved as Draft | `backend/tests/b2-workflow.test.js` (`J1: POST /api/journalist/articles`) |
 | FR-2.2 | Must | Journalist submits Draft for review (`pending`) | `backend/tests/b2-workflow.test.js` (`J5: POST /api/journalist/articles/:id/submit`) |
@@ -29,7 +29,7 @@ All automated tests run via `npm test` from the repository root (`74` backend te
 | FR-4.5 | Should | Publisher soft-deletes a `published` article | `backend/tests/b2-workflow.test.js` (`R6: DELETE /api/publisher/articles/:id`) |
 | FR-5.1 | Must | Reader toggles like on a Published article | `backend/tests/b3-public-interactions.test.js` (`I1: POST /api/articles/:id/like`) |
 | FR-5.2 | Must | Reader comments on a Published article | `backend/tests/b3-public-interactions.test.js` (`I2: POST /api/articles/:id/comments`) |
-| FR-5.3 | Must | Automatic comment validation & banned-word filter | `backend/tests/b3-comment-filter.test.js` (17 tests covering normalization, whole-word matching, `empty`, `too_long`, `banned_word`, `mild` toggle) |
+| FR-5.3 | Must | Automatic comment validation & banned-word filter | `backend/tests/b3-comment-filter.test.js` (19 tests covering normalization, whole-word matching, `empty`, `too_long`, `banned_word`, `mild` toggle) |
 | FR-5.4 | Must | Reader shares an article (increment counter + return `share_url`) | `backend/tests/b3-public-interactions.test.js` (`I3: POST /api/articles/:id/share`) |
 | FR-5.5 | Must | Confirmation message returned for every interaction | `backend/tests/b3-public-interactions.test.js` (`I1`–`I3` response `message` assertions) |
 | FR-6.1–6.4 | Won't | Reader subscriptions & Following feed | Out of scope (Won't per `01-requirements.md`) |
@@ -40,14 +40,14 @@ All automated tests run via `npm test` from the repository root (`74` backend te
 |---|---|---|
 | BR-1 | Interactions require Reader role and Published article | `backend/tests/b3-public-interactions.test.js` (`401` guest, `403` journalist/publisher, `404` non-published) |
 | BR-2 | One like per user per article (toggle) | `backend/tests/b3-public-interactions.test.js` (`I1` toggle & multi-reader test) |
-| BR-3 | Automatic comment filtering (`09-comment-filter.md`) | `backend/tests/b3-comment-filter.test.js` (17 unit tests) + `backend/tests/b3-public-interactions.test.js` (`I2`) |
+| BR-3 | Automatic comment filtering (`09-comment-filter.md`) | `backend/tests/b3-comment-filter.test.js` (19 unit tests) + `backend/tests/b3-public-interactions.test.js` (`I2`) |
 | BR-4 | Reject & Request changes require 5–1000 char reason | `backend/tests/b2-workflow.test.js` (`R4`, `R5` `400` validation) |
 | BR-5 | Journalist owns own articles; Publisher cannot edit; Reader cannot open dashboards | `backend/tests/b2-workflow.test.js` (role & ownership `403` checks); `frontend/tests/route-guards.test.jsx` |
 | BR-6 | Only Reader role can self-register | `backend/tests/b1-auth.test.js` (`A1` ignores/rejects non-reader roles) |
 | BR-7 | Passwords hashed; `password_hash` never returned | `backend/tests/b1-auth.test.js` (`A1`–`A3` omit `password_hash`) |
 | BR-8 | Guests can read & search, cannot interact | `backend/tests/b3-public-interactions.test.js` (`P1`–`P4` `200`, `I1`–`I3` `401`) |
 | BR-9 | Journalist deletes only own articles (soft delete) | `backend/tests/b2-workflow.test.js` (`J7` ownership & soft-delete) |
-| BR-10 | Google sign-in creates/serves Readers only | `backend/tests/b1-auth.test.js` (`A5` rejects non-reader role collision) |
+| BR-10 | Google sign-in creates/serves Readers only | Schema `CHECK (role IN ('reader','journalist','publisher'))` + `userRepository.findByGoogleSub` + `backend/tests/b1-auth.test.js` (`FR-1.5` reader creation) |
 | BR-11 | Password login remains available without Google config | `backend/tests/b1-auth.test.js` (`A2` + `A6` `google_enabled: false`) |
 
 ## 3. Non-Functional Requirements (NFR)

@@ -18,13 +18,15 @@ function collapseRepeated(word) {
   return word.replace(/(.)\1+/g, '$1');
 }
 
-function normalizeVariant(baseText, stripEdgeSymbols) {
+function normalizeVariant(baseText, edgeMode) {
   let text = baseText;
-  if (stripEdgeSymbols) {
+  if (edgeMode === 'both') {
     text = text.replace(
       /(^|[^a-z0-9*#!@$])[!@$]+|[!@$]+(?=$|[^a-z0-9*#!@$])/g,
       '$1'
     );
+  } else if (edgeMode === 'trailing') {
+    text = text.replace(/[!@$]+(?=$|[^a-z0-9*#!@$])/g, '');
   }
 
   // 2. Replace look-alikes.
@@ -54,20 +56,27 @@ function wildcardMatches(token, rawWord) {
 
 function compileGroup(words) {
   const rawSingleWords = [];
+  const exactSingleWords = new Set();
   const collapsedSingleWords = new Set();
   const collapsedPhrases = [];
 
   for (const entry of words) {
     const parts = entry.trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (parts.length === 1) {
-      rawSingleWords.push(parts[0]);
-      collapsedSingleWords.add(collapseRepeated(parts[0]));
+      const word = parts[0];
+      rawSingleWords.push(word);
+      exactSingleWords.add(word);
+      const collapsed = collapseRepeated(word);
+      // Avoid collapsing "nigger" into "niger" (a valid country name).
+      if (collapsed !== 'niger') {
+        collapsedSingleWords.add(collapsed);
+      }
     } else if (parts.length > 1) {
       collapsedPhrases.push(parts.map(collapseRepeated));
     }
   }
 
-  return { rawSingleWords, collapsedSingleWords, collapsedPhrases };
+  return { rawSingleWords, exactSingleWords, collapsedSingleWords, collapsedPhrases };
 }
 
 const compiledAlways = compileGroup([...bannedWords.core, ...bannedWords.insults]);
@@ -75,6 +84,9 @@ const compiledMild = compileGroup(bannedWords.mild);
 
 function matchesGroup(tokens, collapsedTokens, group) {
   for (const token of tokens) {
+    if (group.exactSingleWords.has(token)) {
+      return true;
+    }
     if (token.includes('*') || token.includes('#')) {
       for (const rawWord of group.rawSingleWords) {
         if (wildcardMatches(token, rawWord)) {
@@ -149,8 +161,9 @@ export function checkComment(text, mildEnabled = false) {
   const baseText = trimmed.normalize('NFKC').toLowerCase().replace(ZERO_WIDTH_RE, '');
 
   const variants = [
-    normalizeVariant(baseText, false),
-    normalizeVariant(baseText, true),
+    normalizeVariant(baseText, 'none'),
+    normalizeVariant(baseText, 'both'),
+    normalizeVariant(baseText, 'trailing'),
   ];
 
   if (variants.some((v) => matchesAny(v, mildEnabled))) {

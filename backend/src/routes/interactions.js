@@ -7,10 +7,9 @@ import { interactionsService } from '../services/interactions.js';
  */
 export function createInteractionsRouter({ db, publicBaseUrl, mildFilterEnabled }) {
   const router = Router();
+  const requireReader = [requireAuth, requireRole('reader')];
 
-  router.use(requireAuth, requireRole('reader'));
-
-  router.post('/:id/like', (req, res, next) => {
+  router.post('/:id/like', ...requireReader, (req, res, next) => {
     try {
       const result = interactionsService.toggleLike(db, req.user.user_id, req.params.id);
       res.status(200).json(result);
@@ -19,7 +18,7 @@ export function createInteractionsRouter({ db, publicBaseUrl, mildFilterEnabled 
     }
   });
 
-  router.post('/:id/comments', (req, res, next) => {
+  router.post('/:id/comments', ...requireReader, (req, res, next) => {
     try {
       const result = interactionsService.addComment(
         db,
@@ -34,7 +33,7 @@ export function createInteractionsRouter({ db, publicBaseUrl, mildFilterEnabled 
     }
   });
 
-  router.post('/:id/share', (req, res, next) => {
+  router.post('/:id/share', ...requireReader, (req, res, next) => {
     try {
       const result = interactionsService.recordShare(
         db,

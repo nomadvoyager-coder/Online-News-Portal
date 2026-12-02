@@ -155,7 +155,7 @@ export function FrontPage() {
             {sectionTitle}
           </h1>
 
-          <div className="hero-grid">
+          <div className={`hero-grid${sideItems.length === 0 ? ' hero-grid--single' : ''}`}>
             <article className="hero-lead" data-testid="hero-lead">
               <Link to={`/article/${lead.article_id}`} className="hero-lead-media-link">
                 <ArticleMedia
