@@ -1,0 +1,17 @@
+{
+  "name": "news-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "N.E.W.S (North. East. West. South) — Online News Portal prototype",
+  "engines": {
+    "node": "24.14.1"
+  },
+  "scripts": {
+    "setup": "npm --prefix backend ci && ([ ! -f frontend/package.json ] || npm --prefix frontend ci)",
+    "dev": "sh -c 'trap \"kill 0\" INT TERM EXIT; npm --prefix backend run dev & npm --prefix frontend run dev & wait'",
+    "build": "npm --prefix frontend run build",
+    "start": "npm --prefix backend start",
+    "test": "npm --prefix backend test && ([ ! -f frontend/package.json ] || npm --prefix frontend test)",
+    "seed:reset": "npm --prefix backend run seed:reset"
+  }
+}
