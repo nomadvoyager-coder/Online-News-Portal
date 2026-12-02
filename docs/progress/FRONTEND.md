@@ -50,3 +50,16 @@
 ### Verification
 - `cd frontend && npm run build`: passed (60 modules transformed, Vite production build succeeded in 139ms).
 - Token & safety checks: zero hard-coded hex colours outside `tokens.css`, zero `dangerouslySetInnerHTML`.
+
+
+## Milestone F3: Frontend Tests, Quality Gate & Production Verification — DONE
+
+### Summary
+- Added `frontend/tests/route-guards.test.jsx` (`6` tests) and `frontend/tests/error-display.test.jsx` (`2` tests).
+- Verified `frontend/src/dev/fixtures.js` is not present.
+- Completed `08-visual-design.md` §17 & `05-page-map.md` §6 audits:
+  - All `font-family` declarations use `--font-display`, `--font-ui`, or `--font-accent` only.
+  - Zero hard-coded hex colours outside `frontend/src/styles/tokens.css`.
+  - Zero `dangerouslySetInnerHTML` in `frontend/src/`.
+  - All required `data-testid` attributes from `05-page-map.md` §6 verified present in `frontend/src/`.
+- Verified `npm run build` (`vite build`, 60 modules) and `npm test` (`74` backend + `8` frontend = `82` tests passing), plus live `NODE_ENV=production npm start` serving `/`, `/article/1`, `/api/health`, and `/api/articles`.
