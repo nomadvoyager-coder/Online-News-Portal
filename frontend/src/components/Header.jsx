@@ -93,10 +93,26 @@ export function Header({ categories, drawerOpen, onOpenDrawer, menuButtonRef }) 
 
   return (
     <header>
-      <div className="utility-row">
-        <div>
+      <div className="masthead-band">
+        <div className="masthead-date">
           <span className="utility-date-full">{dates.full}</span>
           <span className="utility-date-short">{dates.short}</span>
+        </div>
+
+        <div className="masthead">
+          <Link
+            to="/"
+            className="masthead-link"
+            aria-label="N.E.W.S, North East West South, front page"
+          >
+            <p className="masthead-wordmark" aria-hidden="true" data-testid="site-masthead">
+              N<span className="masthead-dot">.</span>E<span className="masthead-dot">.</span>W
+              <span className="masthead-dot">.</span>S
+            </p>
+          </Link>
+          <p className="masthead-tagline" aria-hidden="true">
+            {TAGLINE}
+          </p>
         </div>
 
         <div className="utility-actions">
@@ -155,22 +171,6 @@ export function Header({ categories, drawerOpen, onOpenDrawer, menuButtonRef }) 
             </div>
           )}
         </div>
-      </div>
-
-      <div className="masthead">
-        <Link
-          to="/"
-          className="masthead-link"
-          aria-label="N.E.W.S, North East West South, front page"
-        >
-          <p className="masthead-wordmark" aria-hidden="true" data-testid="site-masthead">
-            N<span className="masthead-dot">.</span>E<span className="masthead-dot">.</span>W
-            <span className="masthead-dot">.</span>S
-          </p>
-        </Link>
-        <p className="masthead-tagline" aria-hidden="true">
-          {TAGLINE}
-        </p>
       </div>
 
       <div className="masthead-double-rule" aria-hidden="true" />

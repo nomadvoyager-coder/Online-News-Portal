@@ -47,7 +47,7 @@ All automated tests run via `npm test` from the repository root (`78` backend te
 | BR-7 | Passwords hashed; `password_hash` never returned | `backend/tests/b1-auth.test.js` (`A1`–`A3` omit `password_hash`) |
 | BR-8 | Guests can read & search, cannot interact | `backend/tests/b3-public-interactions.test.js` (`P1`–`P4` `200`, `I1`–`I3` `401`) |
 | BR-9 | Journalist deletes only own articles (soft delete) | `backend/tests/b2-workflow.test.js` (`J7` ownership & soft-delete) |
-| BR-10 | Google sign-in creates/serves Readers only | Schema `CHECK (role IN ('reader','journalist','publisher'))` + `userRepository.findByGoogleSub` + `backend/tests/b1-auth.test.js` (`FR-1.5` reader creation) |
+| BR-10 | Google sign-in creates/serves Readers only | Schema `CHECK (auth_provider = 'google' AND ... AND role = 'reader')` (`schema.sql:23-24`) + `userRepository.createGoogleReader` + `backend/tests/b1-auth.test.js` (`FR-1.5` reader creation) |
 | BR-11 | Password login remains available without Google config | `backend/tests/b1-auth.test.js` (`A2` + `A6` `google_enabled: false`) |
 
 ## 3. Non-Functional Requirements (NFR)

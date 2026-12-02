@@ -215,4 +215,34 @@ describe('Route guards and post-login redirects', () => {
       expect(screen.getByTestId('location-probe')).toHaveTextContent('/publisher');
     });
   });
+
+  it('FR-1.4: logs out a signed-in user by clearing onp_token and returning to /', async () => {
+    mockFetchFor({
+      user: { user_id: 1, username: 'journo1', full_name: 'Journo One', role: 'journalist' },
+    });
+    localStorage.setItem('onp_token', 'fake-jwt-token');
+    renderApp('/journalist');
+
+    await waitFor(() => expect(screen.getByTestId('user-menu')).toBeInTheDocument());
+    fireEvent.click(screen.getByTestId('user-menu'));
+    fireEvent.click(screen.getByTestId('logout-button'));
+
+    await waitFor(() => {
+      expect(localStorage.getItem('onp_token')).toBeNull();
+      expect(screen.getByTestId('location-probe')).toHaveTextContent('/');
+      expect(screen.getByTestId('login-link')).toBeInTheDocument();
+    });
+  });
+
+  it('FR-1.3: redirects already logged-in users away from /login (GuestOnly)', async () => {
+    mockFetchFor({
+      user: { user_id: 3, username: 'reader1', full_name: 'Reader One', role: 'reader' },
+    });
+    localStorage.setItem('onp_token', 'fake-jwt-token');
+    renderApp('/login');
+
+    await waitFor(() => {
+      expect(screen.getByTestId('location-probe')).toHaveTextContent('/');
+    });
+  });
 });
