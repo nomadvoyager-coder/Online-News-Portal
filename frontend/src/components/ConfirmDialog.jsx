@@ -14,6 +14,13 @@ export function ConfirmDialog({
   const panelRef = useRef(null);
   const cancelBtnRef = useRef(null);
   const previousFocusRef = useRef(null);
+  const loadingRef = useRef(loading);
+  const onCancelRef = useRef(onCancel);
+
+  useEffect(() => {
+    loadingRef.current = loading;
+    onCancelRef.current = onCancel;
+  }, [loading, onCancel]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -22,9 +29,9 @@ export function ConfirmDialog({
     cancelBtnRef.current?.focus();
 
     function handleKeyDown(e) {
-      if (e.key === 'Escape' && !loading) {
+      if (e.key === 'Escape' && !loadingRef.current) {
         e.preventDefault();
-        onCancel();
+        onCancelRef.current();
         return;
       }
       if (e.key === 'Tab' && panelRef.current) {
@@ -51,7 +58,7 @@ export function ConfirmDialog({
         previousFocusRef.current.focus();
       }
     };
-  }, [open, loading, onCancel]);
+  }, [open]);
 
   if (!open) return null;
 

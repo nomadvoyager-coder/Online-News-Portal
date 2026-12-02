@@ -96,7 +96,7 @@ export async function apiFetch(path, options = {}) {
       (response.status >= 500 ? ERROR_MESSAGES.server : `Request failed (${response.status})`);
     const fields = errObj.fields || null;
 
-    if (response.status === 401 && !skipAuthRedirect && unauthorizedHandler) {
+    if (response.status === 401 && token && !skipAuthRedirect && unauthorizedHandler) {
       unauthorizedHandler();
     }
 
