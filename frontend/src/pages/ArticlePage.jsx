@@ -390,7 +390,7 @@ export function ArticlePage() {
               onClick={handleScrollToComments}
             >
               <CommentIcon size={17} />
-              <span>Discussion</span>
+              <span>Comment</span>
               <span className="interaction-count" data-testid="comment-count">
                 {article.comment_count ?? commentsTotal}
               </span>
@@ -423,7 +423,7 @@ export function ArticlePage() {
           </div>
 
           {guestPrompt ? (
-            <p className="interaction-note" data-testid="login-prompt">
+            <p className="interaction-note" data-testid="interaction-login-prompt">
               Log in to like this article.{' '}
               <Link to={loginUrl} className="inline-link">
                 {BUTTON_LABELS.login}
@@ -474,7 +474,7 @@ export function ArticlePage() {
           ) : null}
 
           {isStaff ? (
-            <p className="comments-role-note" data-testid="readers-only-note">
+            <p className="comments-role-note" data-testid="comments-readers-only-note">
               Only readers can like, comment or share.
             </p>
           ) : null}

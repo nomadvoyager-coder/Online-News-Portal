@@ -600,24 +600,40 @@
 
 @media (max-width: 767px) {
   .article-page {
-    padding-bottom: 84px;
+    padding-bottom: 132px;
   }
-  .interaction-bar {
+  .interaction-bar-wrap {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: 45;
+    margin: 0;
     background: var(--paper);
     border-top: 1px solid var(--rule);
-    border-bottom: none;
     padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+  }
+  .interaction-bar {
+    padding: 0;
+    border-top: none;
+    border-bottom: none;
     justify-content: space-between;
     gap: 6px;
   }
   .interaction-btn {
-    padding: 0 10px;
-    font-size: 13.5px;
+    padding: 0 8px;
+    gap: 4px;
+    font-size: 12.5px;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .interaction-btn--delete {
+    flex: 0 0 auto;
+    margin-left: 0;
+  }
+  .interaction-note {
+    margin-top: 8px;
+    font-size: 13px;
   }
 }
 
