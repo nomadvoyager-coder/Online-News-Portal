@@ -3,6 +3,8 @@ import { env } from './config/env.js';
 import { getDb } from './db/connection.js';
 import { seedIfEmpty } from './db/seed.js';
 import { createAuthRouter } from './routes/auth.js';
+import { createJournalistRouter } from './routes/journalist.js';
+import { createPublisherRouter } from './routes/publisher.js';
 import { AppError } from './utils/errors.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
@@ -50,6 +52,9 @@ export function createApp(options = {}) {
       oauthClient: options.oauthClient,
     })
   );
+
+  app.use('/api/journalist', createJournalistRouter({ db }));
+  app.use('/api/publisher', createPublisherRouter({ db }));
 
   app.use('/api', (_req, _res, next) => {
     next(new AppError(404, 'NOT_FOUND', 'Endpoint not found'));

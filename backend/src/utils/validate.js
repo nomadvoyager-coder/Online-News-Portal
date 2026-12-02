@@ -89,3 +89,188 @@ export function validateGoogleBody(body) {
   }
   return { credential };
 }
+
+const VALID_JOURNALIST_STATUSES = new Set([
+  'draft',
+  'pending',
+  'published',
+  'rejected',
+  'modification_required',
+]);
+
+/**
+ * Parses and validates pagination query params (page, limit).
+ */
+export function parsePagination(query = {}, fields = {}) {
+  let page = 1;
+  if (query.page !== undefined && query.page !== '') {
+    const rawPage = String(query.page);
+    const parsed = Number(rawPage);
+    if (!/^\d+$/.test(rawPage) || !Number.isSafeInteger(parsed) || parsed < 1) {
+      fields.page = 'Page must be a positive integer';
+    } else {
+      page = parsed;
+    }
+  }
+
+  let limit = 10;
+  if (query.limit !== undefined && query.limit !== '') {
+    const rawLimit = String(query.limit);
+    const parsed = Number(rawLimit);
+    if (!/^\d+$/.test(rawLimit) || !Number.isSafeInteger(parsed) || parsed < 1 || parsed > 50) {
+      fields.limit = 'Limit must be an integer between 1 and 50';
+    } else {
+      limit = parsed;
+    }
+  }
+
+  return { page, limit };
+}
+
+/**
+ * Validates pagination query params and throws 400 VALIDATION_ERROR if invalid.
+ */
+export function validatePaginationQuery(query) {
+  const fields = {};
+  const { page, limit } = parsePagination(query, fields);
+  if (Object.keys(fields).length > 0) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Validation failed', fields);
+  }
+  return { page, limit };
+}
+
+/**
+ * Validates journalist article list query params (status, page, limit).
+ */
+export function validateJournalistListQuery(query = {}) {
+  const fields = {};
+  const { page, limit } = parsePagination(query, fields);
+
+  let status = null;
+  if (query.status !== undefined && query.status !== '') {
+    const rawStatus = String(query.status);
+    if (!VALID_JOURNALIST_STATUSES.has(rawStatus)) {
+      fields.status = 'Invalid status filter';
+    } else {
+      status = rawStatus;
+    }
+  }
+
+  if (Object.keys(fields).length > 0) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Validation failed', fields);
+  }
+
+  return { status, page, limit };
+}
+
+/**
+ * Validates article create/update payload (J1, J4).
+ */
+export function validateArticleBody(body, { categoryExists } = {}) {
+  const data = body && typeof body === 'object' ? body : {};
+  const fields = {};
+
+  const title = typeof data.title === 'string' ? data.title.trim() : '';
+  if (title.length < 5 || title.length > 200) {
+    fields.title = 'Title must be 5 to 200 characters';
+  }
+
+  const content = typeof data.content === 'string' ? data.content : '';
+  if (content.length < 50 || content.length > 20000 || content.trim().length === 0) {
+    fields.content = 'Content must be 50 to 20,000 characters';
+  }
+
+  const categoryId = Number(data.category_id);
+  if (
+    data.category_id === undefined ||
+    data.category_id === null ||
+    data.category_id === '' ||
+    !Number.isInteger(categoryId) ||
+    categoryId <= 0
+  ) {
+    fields.category_id = 'Category is required';
+  } else if (categoryExists && !categoryExists(categoryId)) {
+    fields.category_id = 'Selected category does not exist';
+  }
+
+  let tags = [];
+  if (data.tags !== undefined && data.tags !== null) {
+    if (!Array.isArray(data.tags)) {
+      fields.tags = 'Tags must be an array';
+    } else {
+      const seen = new Set();
+      let invalidTag = false;
+      for (const item of data.tags) {
+        if (typeof item !== 'string') {
+          invalidTag = true;
+          break;
+        }
+        const normalized = item.trim().toLowerCase();
+        if (normalized.length < 2 || normalized.length > 30) {
+          invalidTag = true;
+          break;
+        }
+        if (!seen.has(normalized)) {
+          seen.add(normalized);
+          tags.push(normalized);
+        }
+      }
+      if (invalidTag) {
+        fields.tags = 'Each tag must be 2 to 30 characters';
+      } else if (tags.length > 5) {
+        fields.tags = 'At most 5 tags are allowed';
+      }
+    }
+  }
+
+  let mediaLink = null;
+  if (data.media_link !== undefined && data.media_link !== null) {
+    if (typeof data.media_link !== 'string') {
+      fields.media_link = 'Media link must be a valid http or https URL (max 500 characters)';
+    } else {
+      const trimmed = data.media_link.trim();
+      if (trimmed.length > 0) {
+        if (trimmed.length > 500) {
+          fields.media_link = 'Media link must be at most 500 characters';
+        } else {
+          try {
+            const parsed = new URL(trimmed);
+            if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+              fields.media_link = 'Media link must be an http or https URL';
+            } else {
+              mediaLink = trimmed;
+            }
+          } catch {
+            fields.media_link = 'Media link must be a valid http or https URL';
+          }
+        }
+      }
+    }
+  }
+
+  if (Object.keys(fields).length > 0) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Validation failed', fields);
+  }
+
+  return {
+    title,
+    content,
+    category_id: categoryId,
+    tags,
+    media_link: mediaLink,
+  };
+}
+
+/**
+ * Validates publisher review note payload (reason for R4, comment for R5).
+ */
+export function validateReviewNoteBody(body, fieldName) {
+  const data = body && typeof body === 'object' ? body : {};
+  const value = typeof data[fieldName] === 'string' ? data[fieldName].trim() : '';
+  if (value.length < 5 || value.length > 1000) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Validation failed', {
+      [fieldName]: `${fieldName === 'reason' ? 'Reason' : 'Comment'} must be 5 to 1000 characters`,
+    });
+  }
+  return value;
+}

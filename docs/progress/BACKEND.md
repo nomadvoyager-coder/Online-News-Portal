@@ -11,7 +11,32 @@
   - Implemented `backend/src/config/env.js`, `backend/src/utils/errors.js` (`AppError`), `backend/src/middleware/errorHandler.js`, `backend/src/app.js` (`createApp()`, request logger, `200kb` JSON limit, `GET /api/health`, JSON `404 NOT_FOUND` for unknown `/api/*`), and `backend/src/server.js`.
   - Wrote and ran `backend/tests/b0-health.test.js` (TDD RED then GREEN; 4/4 tests passing) and verified live `npm start` boot + `GET /api/health` (`200 {"status":"ok"}`) + `GET /api/nope` (`404 {"error":{"code":"NOT_FOUND","message":"Endpoint not found"}}`).
 - **Partly done:** None.
-- **Not done:** B2–B4 (upcoming milestones).
+- **Not done:** B3–B4 (upcoming milestones).
+
+## Milestone B2 — Journalist & Publisher Flows (J1–J7, R1–R6)
+
+### Status
+- **Done:**
+  - Extended `backend/src/utils/validate.js` with `parsePagination`, `validatePaginationQuery`, `validateJournalistListQuery`, `validateArticleBody`, and `validateReviewNoteBody`.
+  - Implemented `backend/src/repositories/articleRepository.js` with `formatExcerpt(content)`, batched tag & interaction-count loading, transactional draft creation and tag replacement, and single atomic conditional `UPDATE`s for every state transition (`T1`–`T11`) setting `updated_at` on every write.
+  - Implemented `backend/src/services/articleManagement.js` (`J1`–`J7`) and `backend/src/services/publication.js` (`R1`–`R6`) enforcing the exact check order (`401` → `403` role → `404` missing/not-visible/non-numeric id → `403` ownership → `409` state → `400` validation) and exact toast `message` strings.
+  - Implemented `backend/src/routes/journalist.js` and `backend/src/routes/publisher.js`, mounted at `/api/journalist` and `/api/publisher` in `backend/src/app.js`.
+  - Wrote and ran `backend/tests/b2-workflow.test.js` (TDD RED then GREEN; 12/12 tests passing; 33/33 total backend tests passing).
+- **Partly done:** None.
+- **Not done:** B3–B4 (upcoming milestones).
+
+### Commands & Output (trimmed)
+```text
+$ cd backend && npx vitest run tests/b2-workflow.test.js   # (RED)
+FAIL tests/b2-workflow.test.js — 11 failed | 1 passed (12) (routes not mounted, 404)
+
+$ npm test   # (GREEN)
+✓ tests/b0-health.test.js (4 tests)
+✓ tests/b1-auth.test.js (17 tests)
+✓ tests/b2-workflow.test.js (12 tests)
+Test Files  3 passed (3)
+Tests       33 passed (33)
+```
 
 ## Milestone B1 — Database Connection, Seed Data & Auth (A1–A6)
 
@@ -25,7 +50,32 @@
   - Updated `backend/src/app.js` to accept `{ db, googleClientId, jwtSecret, jwtExpiresIn, oauthClient, seed }`, auto-seed on startup when empty, and mount `/api/auth`.
   - Wrote and ran `backend/tests/b1-auth.test.js` (TDD RED then GREEN; 17/17 tests passing; 21/21 total backend tests passing) and verified `npm run seed:reset`.
 - **Partly done:** None.
-- **Not done:** B2–B4 (upcoming milestones).
+- **Not done:** B3–B4 (upcoming milestones).
+
+## Milestone B2 — Journalist & Publisher Flows (J1–J7, R1–R6)
+
+### Status
+- **Done:**
+  - Extended `backend/src/utils/validate.js` with `parsePagination`, `validatePaginationQuery`, `validateJournalistListQuery`, `validateArticleBody`, and `validateReviewNoteBody`.
+  - Implemented `backend/src/repositories/articleRepository.js` with `formatExcerpt(content)`, batched tag & interaction-count loading, transactional draft creation and tag replacement, and single atomic conditional `UPDATE`s for every state transition (`T1`–`T11`) setting `updated_at` on every write.
+  - Implemented `backend/src/services/articleManagement.js` (`J1`–`J7`) and `backend/src/services/publication.js` (`R1`–`R6`) enforcing the exact check order (`401` → `403` role → `404` missing/not-visible/non-numeric id → `403` ownership → `409` state → `400` validation) and exact toast `message` strings.
+  - Implemented `backend/src/routes/journalist.js` and `backend/src/routes/publisher.js`, mounted at `/api/journalist` and `/api/publisher` in `backend/src/app.js`.
+  - Wrote and ran `backend/tests/b2-workflow.test.js` (TDD RED then GREEN; 12/12 tests passing; 33/33 total backend tests passing).
+- **Partly done:** None.
+- **Not done:** B3–B4 (upcoming milestones).
+
+### Commands & Output (trimmed)
+```text
+$ cd backend && npx vitest run tests/b2-workflow.test.js   # (RED)
+FAIL tests/b2-workflow.test.js — 11 failed | 1 passed (12) (routes not mounted, 404)
+
+$ npm test   # (GREEN)
+✓ tests/b0-health.test.js (4 tests)
+✓ tests/b1-auth.test.js (17 tests)
+✓ tests/b2-workflow.test.js (12 tests)
+Test Files  3 passed (3)
+Tests       33 passed (33)
+```
 
 ### Commands & Output (trimmed)
 ```text
