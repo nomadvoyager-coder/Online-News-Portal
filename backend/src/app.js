@@ -5,6 +5,8 @@ import { seedIfEmpty } from './db/seed.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createJournalistRouter } from './routes/journalist.js';
 import { createPublisherRouter } from './routes/publisher.js';
+import { createPublicRouter } from './routes/public.js';
+import { createInteractionsRouter } from './routes/interactions.js';
 import { AppError } from './utils/errors.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
@@ -17,6 +19,10 @@ export function createApp(options = {}) {
     options.googleClientId !== undefined ? options.googleClientId : env.googleClientId;
   const jwtSecret = options.jwtSecret || env.jwtSecret;
   const jwtExpiresIn = options.jwtExpiresIn || env.jwtExpiresIn;
+  const publicBaseUrl =
+    options.publicBaseUrl !== undefined ? options.publicBaseUrl : env.publicBaseUrl;
+  const mildFilterEnabled =
+    options.mildFilterEnabled !== undefined ? options.mildFilterEnabled : env.mildFilterEnabled;
 
   if (options.seed !== false) {
     seedIfEmpty(db);
@@ -55,6 +61,11 @@ export function createApp(options = {}) {
 
   app.use('/api/journalist', createJournalistRouter({ db }));
   app.use('/api/publisher', createPublisherRouter({ db }));
+  app.use('/api', createPublicRouter({ db }));
+  app.use(
+    '/api/articles',
+    createInteractionsRouter({ db, publicBaseUrl, mildFilterEnabled })
+  );
 
   app.use('/api', (_req, _res, next) => {
     next(new AppError(404, 'NOT_FOUND', 'Endpoint not found'));

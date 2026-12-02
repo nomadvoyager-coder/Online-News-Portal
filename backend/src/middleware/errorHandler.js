@@ -30,6 +30,9 @@ export function errorHandler(err, _req, res, _next) {
     if (err.fields !== undefined) {
       payload.fields = err.fields;
     }
+    if (err.reason !== undefined) {
+      payload.reason = err.reason;
+    }
     return res.status(err.status).json({ error: payload });
   }
 

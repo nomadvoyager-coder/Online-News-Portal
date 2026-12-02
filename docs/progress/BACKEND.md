@@ -38,6 +38,34 @@ Test Files  3 passed (3)
 Tests       33 passed (33)
 ```
 
+## Milestone B3 — Public Feed, Search, Interactions & Comment Filter (P1–P4, I1–I3)
+
+### Status
+- **Done:**
+  - Created `backend/src/config/bannedWords.js` with starter `core`, `insults`, and `mild` lists plus vetted LDNOOBW English entries (excluding crime/news vocabulary and short tokens; source `LDNOOBW` `en`, fetched 2026-12-02).
+  - Implemented `backend/src/services/commentFilter.js` (`checkComment(text, mildEnabled)`) with the exact 6-step normalization + whole-word/phrase matching algorithm and `empty` / `too_long` / `banned_word` checks (never logging comment text).
+  - Extended `backend/src/utils/errors.js` and `backend/src/middleware/errorHandler.js` to support optional `reason` on `AppError` (for `400 COMMENT_REJECTED`), and added `validatePublicArticlesQuery` in `backend/src/utils/validate.js`.
+  - Extended `backend/src/repositories/articleRepository.js` (`listCategories`, `isPublished`, `listPublished`, `getPublishedDetail`, reusing `formatExcerpt`, `getTagsMap`, `getInteractionCountsMap`) and created `backend/src/repositories/interactionRepository.js` (`toggleLike` in transaction, `listComments`, `createComment`, `createShare`).
+  - Implemented `backend/src/services/newsSearch.js` (`P1`–`P4`), `backend/src/services/interactions.js` (`I1`–`I3`), `backend/src/routes/public.js`, and `backend/src/routes/interactions.js`, mounted in `backend/src/app.js`.
+  - Wrote and ran `backend/tests/b3-comment-filter.test.js` (14 tests) and `backend/tests/b3-public-interactions.test.js` (14 tests); all 61/61 backend tests passing.
+- **Partly done:** None.
+- **Not done:** B4 (upcoming milestone).
+
+### Commands & Output (trimmed)
+```text
+$ cd backend && npx vitest run tests/b3-comment-filter.test.js tests/b3-public-interactions.test.js   # (RED)
+FAIL — 12 failed | 2 passed (14) (commentFilter missing, public/interaction routes 404)
+
+$ cd backend && npm test   # (GREEN)
+✓ tests/b0-health.test.js (4 tests)
+✓ tests/b1-auth.test.js (17 tests)
+✓ tests/b2-workflow.test.js (12 tests)
+✓ tests/b3-comment-filter.test.js (14 tests)
+✓ tests/b3-public-interactions.test.js (14 tests)
+Test Files  5 passed (5)
+Tests       61 passed (61)
+```
+
 ## Milestone B1 — Database Connection, Seed Data & Auth (A1–A6)
 
 ### Status
@@ -51,31 +79,6 @@ Tests       33 passed (33)
   - Wrote and ran `backend/tests/b1-auth.test.js` (TDD RED then GREEN; 17/17 tests passing; 21/21 total backend tests passing) and verified `npm run seed:reset`.
 - **Partly done:** None.
 - **Not done:** B3–B4 (upcoming milestones).
-
-## Milestone B2 — Journalist & Publisher Flows (J1–J7, R1–R6)
-
-### Status
-- **Done:**
-  - Extended `backend/src/utils/validate.js` with `parsePagination`, `validatePaginationQuery`, `validateJournalistListQuery`, `validateArticleBody`, and `validateReviewNoteBody`.
-  - Implemented `backend/src/repositories/articleRepository.js` with `formatExcerpt(content)`, batched tag & interaction-count loading, transactional draft creation and tag replacement, and single atomic conditional `UPDATE`s for every state transition (`T1`–`T11`) setting `updated_at` on every write.
-  - Implemented `backend/src/services/articleManagement.js` (`J1`–`J7`) and `backend/src/services/publication.js` (`R1`–`R6`) enforcing the exact check order (`401` → `403` role → `404` missing/not-visible/non-numeric id → `403` ownership → `409` state → `400` validation) and exact toast `message` strings.
-  - Implemented `backend/src/routes/journalist.js` and `backend/src/routes/publisher.js`, mounted at `/api/journalist` and `/api/publisher` in `backend/src/app.js`.
-  - Wrote and ran `backend/tests/b2-workflow.test.js` (TDD RED then GREEN; 12/12 tests passing; 33/33 total backend tests passing).
-- **Partly done:** None.
-- **Not done:** B3–B4 (upcoming milestones).
-
-### Commands & Output (trimmed)
-```text
-$ cd backend && npx vitest run tests/b2-workflow.test.js   # (RED)
-FAIL tests/b2-workflow.test.js — 11 failed | 1 passed (12) (routes not mounted, 404)
-
-$ npm test   # (GREEN)
-✓ tests/b0-health.test.js (4 tests)
-✓ tests/b1-auth.test.js (17 tests)
-✓ tests/b2-workflow.test.js (12 tests)
-Test Files  3 passed (3)
-Tests       33 passed (33)
-```
 
 ### Commands & Output (trimmed)
 ```text

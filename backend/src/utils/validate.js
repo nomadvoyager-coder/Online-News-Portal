@@ -274,3 +274,50 @@ export function validateReviewNoteBody(body, fieldName) {
   }
   return value;
 }
+
+const VALID_PUBLIC_SORTS = new Set(['latest', 'trending']);
+
+/**
+ * Validates public article feed query params (category_id, q, sort, page, limit).
+ */
+export function validatePublicArticlesQuery(query = {}) {
+  const fields = {};
+  const { page, limit } = parsePagination(query, fields);
+
+  let categoryId = null;
+  if (query.category_id !== undefined && query.category_id !== '') {
+    const rawCat = String(query.category_id);
+    const parsed = Number(rawCat);
+    if (!/^\d+$/.test(rawCat) || !Number.isSafeInteger(parsed) || parsed < 1) {
+      fields.category_id = 'Category ID must be a positive integer';
+    } else {
+      categoryId = parsed;
+    }
+  }
+
+  let q = null;
+  if (query.q !== undefined && query.q !== '') {
+    const trimmed = String(query.q).trim();
+    if (trimmed.length < 2 || trimmed.length > 100) {
+      fields.q = 'Search query must be 2 to 100 characters';
+    } else {
+      q = trimmed;
+    }
+  }
+
+  let sort = 'latest';
+  if (query.sort !== undefined && query.sort !== '') {
+    const rawSort = String(query.sort);
+    if (!VALID_PUBLIC_SORTS.has(rawSort)) {
+      fields.sort = 'Sort must be latest or trending';
+    } else {
+      sort = rawSort;
+    }
+  }
+
+  if (Object.keys(fields).length > 0) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Validation failed', fields);
+  }
+
+  return { categoryId, q, sort, page, limit };
+}

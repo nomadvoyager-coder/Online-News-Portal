@@ -10,7 +10,7 @@ export function formatExcerpt(content) {
   return `${normalized.slice(0, 200).trimEnd()}…`;
 }
 
-function getTagsMap(db, articleIds) {
+export function getTagsMap(db, articleIds) {
   const map = new Map();
   if (articleIds.length === 0) {
     return map;
@@ -33,7 +33,7 @@ function getTagsMap(db, articleIds) {
   return map;
 }
 
-function getInteractionCountsMap(db, articleIds) {
+export function getInteractionCountsMap(db, articleIds) {
   const map = new Map();
   if (articleIds.length === 0) {
     return map;
@@ -373,5 +373,155 @@ export const articleRepository = {
     }
     const tags = getTagsMap(db, [articleId]).get(articleId) || [];
     return formatReviewArticle(row, tags, includeReviewMeta);
+  },
+
+  listCategories(db) {
+    return db.prepare('SELECT category_id, name FROM categories ORDER BY category_id ASC').all();
+  },
+
+  isPublished(db, articleId) {
+    const row = db
+      .prepare("SELECT article_id FROM articles WHERE article_id = ? AND status = 'published'")
+      .get(articleId);
+    return Boolean(row);
+  },
+
+  listPublished(db, { categoryId, q, sort, page, limit }) {
+    const params = [];
+    const conditions = ["a.status = 'published'"];
+
+    if (categoryId !== null) {
+      conditions.push('a.category_id = ?');
+      params.push(categoryId);
+    }
+
+    if (q !== null) {
+      const terms = q.split(/\s+/).filter(Boolean).slice(0, 5);
+      for (const term of terms) {
+        const escaped = term.replace(/[\\%_]/g, '\\$&');
+        const pattern = `%${escaped}%`;
+        conditions.push(
+          `(LOWER(a.title) LIKE LOWER(?) ESCAPE '\\' OR LOWER(a.content) LIKE LOWER(?) ESCAPE '\\' OR EXISTS (SELECT 1 FROM article_tags t WHERE t.article_id = a.article_id AND LOWER(t.tag) = LOWER(?)))`
+        );
+        params.push(pattern, pattern, term);
+      }
+    }
+
+    const where = conditions.join(' AND ');
+    const countRow = db
+      .prepare(`SELECT COUNT(*) AS total FROM articles a WHERE ${where}`)
+      .get(...params);
+    const total = countRow ? countRow.total : 0;
+
+    const orderBy =
+      sort === 'trending'
+        ? 'like_count DESC, a.published_at DESC, a.article_id DESC'
+        : 'a.published_at DESC, a.article_id DESC';
+
+    const offset = (page - 1) * limit;
+    const rows = db
+      .prepare(
+        `SELECT a.*, c.name AS category_name, u.full_name AS author_name,
+                COALESCE(lk.cnt, 0) AS like_count
+         FROM articles a
+         JOIN categories c ON c.category_id = a.category_id
+         JOIN users u ON u.user_id = a.author_id
+         LEFT JOIN (
+           SELECT article_id, COUNT(*) AS cnt
+           FROM interactions
+           WHERE type = 'like'
+           GROUP BY article_id
+         ) lk ON lk.article_id = a.article_id
+         WHERE ${where}
+         ORDER BY ${orderBy}
+         LIMIT ? OFFSET ?`
+      )
+      .all(...params, limit, offset);
+
+    const ids = rows.map((r) => r.article_id);
+    const tagsMap = getTagsMap(db, ids);
+    const countsMap = getInteractionCountsMap(db, ids);
+
+    const items = rows.map((row) => {
+      const counts = countsMap.get(row.article_id) || { like: 0, comment: 0, share: 0 };
+      return {
+        article_id: row.article_id,
+        title: row.title,
+        excerpt: formatExcerpt(row.content),
+        category: {
+          category_id: row.category_id,
+          name: row.category_name,
+        },
+        author: {
+          user_id: row.author_id,
+          full_name: row.author_name,
+        },
+        tags: tagsMap.get(row.article_id) || [],
+        media_link: row.media_link ?? null,
+        published_at: row.published_at,
+        like_count: counts.like,
+        comment_count: counts.comment,
+        share_count: counts.share,
+      };
+    });
+
+    return { items, total };
+  },
+
+  getPublishedDetail(db, articleId, readerUserId = null) {
+    const row = db
+      .prepare(
+        `SELECT a.*, c.name AS category_name, u.full_name AS author_name
+         FROM articles a
+         JOIN categories c ON c.category_id = a.category_id
+         JOIN users u ON u.user_id = a.author_id
+         WHERE a.article_id = ? AND a.status = 'published'`
+      )
+      .get(articleId);
+
+    if (!row) {
+      return null;
+    }
+
+    const tags = getTagsMap(db, [articleId]).get(articleId) || [];
+    const counts = getInteractionCountsMap(db, [articleId]).get(articleId) || {
+      like: 0,
+      comment: 0,
+      share: 0,
+    };
+
+    let likedByMe = false;
+    if (readerUserId !== null) {
+      const likeRow = db
+        .prepare(
+          `SELECT interaction_id
+           FROM interactions
+           WHERE article_id = ? AND user_id = ? AND type = 'like'`
+        )
+        .get(articleId, readerUserId);
+      likedByMe = Boolean(likeRow);
+    }
+
+    return {
+      article_id: row.article_id,
+      title: row.title,
+      excerpt: formatExcerpt(row.content),
+      content: row.content,
+      category: {
+        category_id: row.category_id,
+        name: row.category_name,
+      },
+      author: {
+        user_id: row.author_id,
+        full_name: row.author_name,
+      },
+      tags,
+      media_link: row.media_link ?? null,
+      published_at: row.published_at,
+      like_count: counts.like,
+      comment_count: counts.comment,
+      share_count: counts.share,
+      liked_by_me: likedByMe,
+    };
   },
 };

@@ -1,0 +1,149 @@
+import { bannedWords } from '../config/bannedWords.js';
+
+const ZERO_WIDTH_RE = /[\u200B-\u200D\uFEFF\u2060\u00AD]/g;
+
+const LOOKALIKES = {
+  '@': 'a',
+  $: 's',
+  0: 'o',
+  1: 'i',
+  3: 'e',
+  4: 'a',
+  5: 's',
+  7: 't',
+  '!': 'i',
+};
+
+function collapseRepeated(word) {
+  return word.replace(/(.)\1+/g, '$1');
+}
+
+function normalizeText(raw) {
+  // 1. Unicode-normalize (NFKC), lowercase, strip zero-width characters.
+  let text = raw.normalize('NFKC').toLowerCase().replace(ZERO_WIDTH_RE, '');
+
+  // 2. Replace look-alikes.
+  text = text.replace(/[@$013457!]/g, (ch) => LOOKALIKES[ch]);
+
+  // 3. Join runs of single letters separated by spaces, dots, dashes or underscores.
+  text = text.replace(
+    /(^|[^a-z*#])([a-z*#](?:[ ._-]+[a-z*#])+)(?=$|[^a-z*#])/g,
+    (_, prefix, run) => `${prefix}${run.replace(/[ ._-]+/g, '')}`
+  );
+
+  return text;
+}
+
+function wildcardMatches(token, rawWord) {
+  if (token.length !== rawWord.length) {
+    return false;
+  }
+  for (let i = 0; i < token.length; i += 1) {
+    const ch = token[i];
+    if (ch !== '*' && ch !== '#' && ch !== rawWord[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function compileGroup(words) {
+  const rawSingleWords = [];
+  const collapsedSingleWords = new Set();
+  const collapsedPhrases = [];
+
+  for (const entry of words) {
+    const parts = entry.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (parts.length === 1) {
+      rawSingleWords.push(parts[0]);
+      collapsedSingleWords.add(collapseRepeated(parts[0]));
+    } else if (parts.length > 1) {
+      collapsedPhrases.push(parts.map(collapseRepeated));
+    }
+  }
+
+  return { rawSingleWords, collapsedSingleWords, collapsedPhrases };
+}
+
+const compiledAlways = compileGroup([...bannedWords.core, ...bannedWords.insults]);
+const compiledMild = compileGroup(bannedWords.mild);
+
+function matchesGroup(tokens, collapsedTokens, group) {
+  for (const token of tokens) {
+    if (token.includes('*') || token.includes('#')) {
+      for (const rawWord of group.rawSingleWords) {
+        if (wildcardMatches(token, rawWord)) {
+          return true;
+        }
+      }
+    }
+  }
+
+  for (const collapsed of collapsedTokens) {
+    if (group.collapsedSingleWords.has(collapsed)) {
+      return true;
+    }
+  }
+
+  for (const phrase of group.collapsedPhrases) {
+    const len = phrase.length;
+    if (collapsedTokens.length < len) {
+      continue;
+    }
+    for (let i = 0; i <= collapsedTokens.length - len; i += 1) {
+      let allMatch = true;
+      for (let j = 0; j < len; j += 1) {
+        if (collapsedTokens[i + j] !== phrase[j]) {
+          allMatch = false;
+          break;
+        }
+      }
+      if (allMatch) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Checks a comment against length and banned-word rules without logging comment text.
+ * Returns { ok: true } or { ok: false, reason, message }.
+ */
+export function checkComment(text, mildEnabled = false) {
+  const trimmed = typeof text === 'string' ? text.trim() : '';
+
+  if (trimmed.length === 0) {
+    return {
+      ok: false,
+      reason: 'empty',
+      message: 'Write something before posting.',
+    };
+  }
+
+  if (trimmed.length > 500) {
+    return {
+      ok: false,
+      reason: 'too_long',
+      message: 'Comments can be up to 500 characters.',
+    };
+  }
+
+  const normalized = normalizeText(trimmed);
+  const tokens = normalized.split(/[^a-z0-9*#]+/).filter(Boolean);
+  const collapsedTokens = tokens.map(collapseRepeated);
+
+  if (
+    matchesGroup(tokens, collapsedTokens, compiledAlways) ||
+    (mildEnabled && matchesGroup(tokens, collapsedTokens, compiledMild))
+  ) {
+    return {
+      ok: false,
+      reason: 'banned_word',
+      message: "Your comment contains language that isn't allowed.",
+    };
+  }
+
+  return { ok: true };
+}
