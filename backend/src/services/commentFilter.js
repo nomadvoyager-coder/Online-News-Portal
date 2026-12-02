@@ -18,9 +18,14 @@ function collapseRepeated(word) {
   return word.replace(/(.)\1+/g, '$1');
 }
 
-function normalizeText(raw) {
-  // 1. Unicode-normalize (NFKC), lowercase, strip zero-width characters.
-  let text = raw.normalize('NFKC').toLowerCase().replace(ZERO_WIDTH_RE, '');
+function normalizeVariant(baseText, stripEdgeSymbols) {
+  let text = baseText;
+  if (stripEdgeSymbols) {
+    text = text.replace(
+      /(^|[^a-z0-9*#!@$])[!@$]+|[!@$]+(?=$|[^a-z0-9*#!@$])/g,
+      '$1'
+    );
+  }
 
   // 2. Replace look-alikes.
   text = text.replace(/[@$013457!]/g, (ch) => LOOKALIKES[ch]);
@@ -107,6 +112,16 @@ function matchesGroup(tokens, collapsedTokens, group) {
   return false;
 }
 
+function matchesAny(normalizedText, mildEnabled) {
+  const tokens = normalizedText.split(/[^a-z0-9*#]+/).filter(Boolean);
+  const collapsedTokens = tokens.map(collapseRepeated);
+
+  return (
+    matchesGroup(tokens, collapsedTokens, compiledAlways) ||
+    (mildEnabled && matchesGroup(tokens, collapsedTokens, compiledMild))
+  );
+}
+
 /**
  * Checks a comment against length and banned-word rules without logging comment text.
  * Returns { ok: true } or { ok: false, reason, message }.
@@ -130,14 +145,15 @@ export function checkComment(text, mildEnabled = false) {
     };
   }
 
-  const normalized = normalizeText(trimmed);
-  const tokens = normalized.split(/[^a-z0-9*#]+/).filter(Boolean);
-  const collapsedTokens = tokens.map(collapseRepeated);
+  // 1. Unicode-normalize (NFKC), lowercase, strip zero-width characters.
+  const baseText = trimmed.normalize('NFKC').toLowerCase().replace(ZERO_WIDTH_RE, '');
 
-  if (
-    matchesGroup(tokens, collapsedTokens, compiledAlways) ||
-    (mildEnabled && matchesGroup(tokens, collapsedTokens, compiledMild))
-  ) {
+  const variants = [
+    normalizeVariant(baseText, false),
+    normalizeVariant(baseText, true),
+  ];
+
+  if (variants.some((v) => matchesAny(v, mildEnabled))) {
     return {
       ok: false,
       reason: 'banned_word',

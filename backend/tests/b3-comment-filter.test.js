@@ -98,4 +98,24 @@ describe('B3: Comment filter (09-comment-filter.md)', () => {
     });
     expect(checkComment('a'.repeat(500), false)).toEqual({ ok: true });
   });
+
+  it('does not reject everyday words due to collapsed-letter collisions (as, but, x, Bob, con)', () => {
+    expect(checkComment('as far as we know, but Bob had a con and x marks the spot', false)).toEqual({
+      ok: true,
+    });
+  });
+
+  it('accepts news/crime and everyday phrases (sexual assault, funds tied up)', () => {
+    expect(checkComment('The report covered sexual assault survivors', false)).toEqual({ ok: true });
+    expect(checkComment('The company had its funds tied up in litigation', false)).toEqual({
+      ok: true,
+    });
+  });
+
+  it('rejects banned words with trailing ! or leading @ punctuation (idiot!, fuck!, sh!t!, @idiot)', () => {
+    expect(checkComment('you are an idiot!', false).ok).toBe(false);
+    expect(checkComment('fuck!', false).ok).toBe(false);
+    expect(checkComment('sh!t!', false).ok).toBe(false);
+    expect(checkComment('@idiot', false).ok).toBe(false);
+  });
 });
