@@ -600,7 +600,7 @@
 
 @media (max-width: 767px) {
   .article-page {
-    padding-bottom: 132px;
+    padding-bottom: 156px;
   }
   .interaction-bar-wrap {
     position: fixed;
@@ -624,8 +624,7 @@
     padding: 0 8px;
     gap: 4px;
     font-size: 12.5px;
-    flex: 1 1 0;
-    min-width: 0;
+    flex: 1 1 auto;
   }
   .interaction-btn--delete {
     flex: 0 0 auto;
