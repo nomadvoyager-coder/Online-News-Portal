@@ -54,9 +54,10 @@ All automated tests run via `npm test` from the repository root (`74` backend te
 
 | ID | Requirement | Verification |
 |---|---|---|
-| NFR-2 | Consistent error display (400 field errors & network retry) | `frontend/tests/error-display.test.jsx` (field errors under inputs + `error-banner` with `Try again`) |
+| UI-ERR (`05` §1/§5) | Consistent error display (400 field errors & network retry) | `frontend/tests/error-display.test.jsx` (field errors under inputs + `error-banner` with `Try again`) |
 | NFR-3 | Token auth, hashed passwords, role checked on every request | `backend/tests/b1-auth.test.js`, `backend/tests/b2-workflow.test.js`, `backend/tests/b4-production.test.js` (`JWT_SECRET` production guard) |
 | NFR-4 | Input validation, parameterized SQL, no `dangerouslySetInnerHTML` | `backend/tests/b2-workflow.test.js`, `backend/tests/b3-public-interactions.test.js`, `08` §17 audit (`0` matches for `dangerouslySetInnerHTML`) |
+| NFR-5 | Responsive from 360px wide to desktop; touch targets ≥ 44px | `frontend/src/styles/` audit (`--tap: 44px`, `overflow-x: clip`, `safe-area-inset-bottom`, `@media` breakpoints at `640px`, `767px`, `1023px`, `1024px`) + `Drawer.jsx` keyboard `Escape`/`Tab` focus trap |
 | NFR-7 | Soft deletion (`status = 'deleted'`) | `backend/tests/b2-workflow.test.js` (`J7`, `R6`) |
 | NFR-9 | Node.js + SQLite single-process production serving | `backend/tests/b0-health.test.js`, `backend/tests/b4-production.test.js`, live `npm start` smoke test |
 | NFR-11 | Google sign-in never returns email or stores Google tokens | `backend/tests/b1-auth.test.js` (`A5`) |

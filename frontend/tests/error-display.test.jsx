@@ -38,7 +38,7 @@ describe('Error display: 400 field errors and network retry banner', () => {
     localStorage.clear();
   });
 
-  it('NFR-2: displays 400 field errors under the matching form inputs on RegisterPage', async () => {
+  it('UI-ERR (05-page-map.md §1): displays 400 field errors under the matching form inputs on RegisterPage', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
       const path = String(url);
       if (path === '/api/categories') {
@@ -91,7 +91,7 @@ describe('Error display: 400 field errors and network retry banner', () => {
     );
   });
 
-  it('NFR-2: displays network error banner with Try again button and retries on click', async () => {
+  it('UI-ERR (05-page-map.md §5): displays network error banner with Try again button and retries on click', async () => {
     let failArticles = true;
 
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {

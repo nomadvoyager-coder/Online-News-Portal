@@ -179,6 +179,26 @@ describe('Route guards and post-login redirects', () => {
     vi.restoreAllMocks();
     localStorage.clear();
 
+    // Journalist -> /journalist
+    mockFetchFor({
+      user: null,
+      loginUser: { user_id: 1, username: 'journo1', full_name: 'Journo One', role: 'journalist' },
+    });
+    renderApp('/login');
+
+    await waitFor(() => expect(screen.getByTestId('login-username')).toBeInTheDocument());
+    fireEvent.change(screen.getByTestId('login-username'), { target: { value: 'journo1' } });
+    fireEvent.change(screen.getByTestId('login-password'), { target: { value: 'secret123' } });
+    fireEvent.click(screen.getByTestId('login-submit'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('location-probe')).toHaveTextContent('/journalist');
+    });
+
+    cleanup();
+    vi.restoreAllMocks();
+    localStorage.clear();
+
     // Publisher -> /publisher
     mockFetchFor({
       user: null,

@@ -22,3 +22,13 @@
   - `GET /` → `200 text/html; charset=utf-8` (built React app)
   - `GET /article/1` → `200 text/html; charset=utf-8` (SPA fallback)
   - Server stopped cleanly and port `3000` verified free.
+- **PRD §6 demo-script walkthrough (steps 1–7) & responsive check:**
+  - Headless browser check: neither Google Chrome nor Playwright is installed on this host, so `docs/progress/screens/` screenshots were not generated; responsive behaviour was verified via CSS audit (`overflow-x: clip`, `--tap: 44px`, `env(safe-area-inset-bottom)`, breakpoints `640px`/`767px`/`1023px`/`1024px`, and `Drawer.jsx` `Escape`/`Tab` focus trap).
+  - Live `PRD.md` §6 API walkthrough against `NODE_ENV=production npm start` (temporary SQLite DB):
+    - Step 1 (Guest): `GET /api/articles` (`200`, `total=6`), category `1` (`total=1`), search `coding` (`[1]`), `GET /api/articles/1` (`200`).
+    - Step 2 (Guest like): `401 UNAUTHENTICATED`.
+    - Step 3 (`reader_asha`): `like=200`, `badComment=400/banned_word`, `goodComment=201`, `share=200`.
+    - Step 4 (`rahul_sen`): `created=201` (`id=13`), `submitted=200 pending`.
+    - Step 5 (`editor_anita`): `request-changes(7)=200/modification_required`, `accept(13)=200/published`.
+    - Step 6 (`rahul_sen`): `art7_note=true`, `edit11=200`, `resub11=200/pending`.
+    - Step 7 (Reader → Publisher): `GET /api/publisher/queue` → `403 FORBIDDEN`.

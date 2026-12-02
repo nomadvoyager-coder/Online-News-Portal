@@ -63,3 +63,8 @@
   - Zero `dangerouslySetInnerHTML` in `frontend/src/`.
   - All required `data-testid` attributes from `05-page-map.md` §6 verified present in `frontend/src/`.
 - Verified `npm run build` (`vite build`, 60 modules) and `npm test` (`74` backend + `8` frontend = `82` tests passing), plus live `NODE_ENV=production npm start` serving `/`, `/article/1`, `/api/health`, and `/api/articles`.
+- **Responsive & keyboard audit (headless browser unavailable):** Neither Google Chrome nor Playwright is installed on this host, so pixel screenshots in `docs/progress/screens/` were not captured. Verified via CSS & component inspection:
+  - No horizontal scroll at 360px/390px: `base.css` sets `overflow-x: clip` on `body`; breakpoints cover `max-width: 640px`, `max-width: 767px`, `768px–1023px`, and `min-width: 1024px` (`.sheet` `1440px` max-width).
+  - Touch targets & safe area: `tokens.css` defines `--tap: 44px`; bottom interaction bar (`pages.css:614`) and publisher review action bar (`pages.css:1015`) apply `env(safe-area-inset-bottom)`.
+  - Keyboard drawer: `Drawer.jsx` uses `role="dialog" aria-modal="true"`, closes on `Escape`, and traps `Tab` focus.
+- **"Remove one accessory" (`08-visual-design.md` §17.2):** Kept header/card/article chrome strictly minimal — no category pill borders on cards, no card shadows, and no decorative icons beyond inline SVGs for menu, search, like, and share.
