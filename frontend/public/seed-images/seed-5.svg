@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <defs>
+    <pattern id="ht-light" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="1.4" fill="#16140f" opacity="0.22"/>
+    </pattern>
+    <pattern id="ht-dense" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="3.5" cy="3.5" r="1.7" fill="#16140f" opacity="0.48"/>
+    </pattern>
+    <pattern id="ht-crimson" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.6" fill="#b3122b" opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="#f2efe8"/>
+  <rect x="24" y="24" width="1152" height="627" fill="#ddd8cc" stroke="#16140f" stroke-width="3"/>
+  <rect x="24" y="24" width="1152" height="396" fill="url(#ht-light)"/>
+
+  <!-- Bakery back wall shelf -->
+  <rect x="120" y="130" width="960" height="18" fill="#16140f"/>
+  <!-- Flour jars / tins on shelf -->
+  <rect x="180" y="64" width="66" height="66" fill="#f2efe8" stroke="#16140f" stroke-width="4"/>
+  <rect x="174" y="54" width="78" height="12" fill="#16140f"/>
+  <rect x="270" y="76" width="54" height="54" fill="#ddd8cc" stroke="#16140f" stroke-width="4"/>
+  <rect x="264" y="66" width="66" height="12" fill="#b3122b" stroke="#16140f" stroke-width="2"/>
+  <circle cx="960" cy="94" r="36" fill="#f2efe8" stroke="#16140f" stroke-width="4"/>
+  <circle cx="960" cy="94" r="22" fill="url(#ht-dense)"/>
+
+  <!-- Bakery Counter -->
+  <rect x="24" y="420" width="1152" height="231" fill="#f2efe8" stroke="#16140f" stroke-width="4"/>
+  <rect x="24" y="420" width="1152" height="22" fill="#16140f"/>
+  <rect x="24" y="468" width="1152" height="183" fill="url(#ht-light)"/>
+  <line x1="24" y1="468" x2="1176" y2="468" stroke="#16140f" stroke-width="3"/>
+
+  <!-- Bread Board -->
+  <rect x="150" y="394" width="900" height="26" fill="#ddd8cc" stroke="#16140f" stroke-width="4"/>
+
+  <!-- Loaf 1: Round Boule (left) -->
+  <path d="M 190 394 C 190 254 410 254 410 394 Z" fill="#f2efe8" stroke="#16140f" stroke-width="5"/>
+  <path d="M 220 394 C 220 290 380 290 380 394 Z" fill="url(#ht-dense)"/>
+  <path d="M 255 292 L 345 338" stroke="#b3122b" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 265 338 L 355 292" stroke="#16140f" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Loaf 2: Tall Tin Loaf (center) -->
+  <path d="M 465 394 L 465 268 C 465 210 715 210 715 268 L 715 394 Z" fill="#16140f"/>
+  <path d="M 485 394 L 485 276 C 485 232 695 232 695 276 L 695 394 Z" fill="#f2efe8"/>
+  <path d="M 485 304 L 695 304 L 695 394 L 485 394 Z" fill="url(#ht-light)"/>
+  <line x1="535" y1="248" x2="565" y2="286" stroke="#b3122b" stroke-width="6" stroke-linecap="round"/>
+  <line x1="590" y1="244" x2="620" y2="286" stroke="#b3122b" stroke-width="6" stroke-linecap="round"/>
+  <line x1="645" y1="248" x2="670" y2="284" stroke="#b3122b" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Loaf 3: Batard + Sliced pieces (right) -->
+  <path d="M 760 394 C 760 286 980 286 980 394 Z" fill="#ddd8cc" stroke="#16140f" stroke-width="5"/>
+  <path d="M 810 318 L 845 362" stroke="#16140f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 865 314 L 900 362" stroke="#16140f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 920 322 L 950 364" stroke="#16140f" stroke-width="5" stroke-linecap="round"/>
+  <!-- Foreground crimson cloth stripe -->
+  <rect x="460" y="510" width="280" height="141" fill="url(#ht-crimson)" stroke="#16140f" stroke-width="3"/>
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <defs>
+    <pattern id="ht-light" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="1.4" fill="#16140f" opacity="0.2"/>
+    </pattern>
+    <pattern id="ht-dense" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="3.5" cy="3.5" r="1.7" fill="#16140f" opacity="0.45"/>
+    </pattern>
+    <pattern id="ht-crimson" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="4.5" cy="4.5" r="1.6" fill="#b3122b" opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="#f2efe8"/>
+  <rect x="24" y="24" width="1152" height="627" fill="#ddd8cc" stroke="#16140f" stroke-width="3"/>
+  <rect x="24" y="24" width="1152" height="536" fill="url(#ht-light)"/>
+
+  <!-- Subtle water wave lines -->
+  <path d="M 60 120 Q 220 96 380 120 T 700 120 T 1020 120" fill="none" stroke="#16140f" stroke-width="2" opacity="0.35"/>
+  <path d="M 140 190 Q 300 166 460 190 T 780 190 T 1100 190" fill="none" stroke="#16140f" stroke-width="2" opacity="0.35"/>
+
+  <!-- Seabed -->
+  <path d="M 24 560 Q 300 524 600 554 T 1176 544 L 1176 651 L 24 651 Z" fill="#16140f"/>
+  <path d="M 24 584 Q 320 554 620 580 T 1176 572 L 1176 651 L 24 651 Z" fill="url(#ht-dense)"/>
+
+  <!-- Left Branching Coral (ink woodcut) -->
+  <g fill="none" stroke="#16140f" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 330 556 L 330 410 L 250 310 L 210 210" stroke-width="22"/>
+    <path d="M 250 310 L 290 230" stroke-width="16"/>
+    <path d="M 330 410 L 410 300 L 440 196" stroke-width="20"/>
+    <path d="M 410 300 L 364 214" stroke-width="15"/>
+    <path d="M 330 470 L 240 400 L 180 340" stroke-width="16"/>
+  </g>
+
+  <!-- Center Hero Branching Coral (crimson) -->
+  <g fill="none" stroke="#b3122b" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 610 558 L 610 380 L 520 260 L 480 140" stroke-width="26"/>
+    <path d="M 520 260 L 570 165" stroke-width="18"/>
+    <path d="M 610 380 L 710 250 L 750 132" stroke-width="24"/>
+    <path d="M 710 250 L 656 156" stroke-width="18"/>
+    <path d="M 610 448 L 495 366 L 446 286" stroke-width="18"/>
+    <path d="M 610 436 L 730 356 L 792 276" stroke-width="18"/>
+  </g>
+  <!-- Ink outline highlights on center coral -->
+  <g fill="none" stroke="#16140f" stroke-width="3" stroke-linecap="round">
+    <path d="M 598 556 L 598 386 L 508 266 L 468 144"/>
+    <path d="M 622 556 L 622 386 L 722 256 L 762 136"/>
+  </g>
+
+  <!-- Right Branching Coral (paper-light with ink stroke) -->
+  <g fill="none" stroke="#16140f" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 910 554 L 910 414 L 840 324 L 820 236" stroke-width="24"/>
+    <path d="M 910 414 L 986 318 L 1020 220" stroke-width="22"/>
+    <path d="M 986 318 L 946 236" stroke-width="16"/>
+  </g>
+  <g fill="none" stroke="#f2efe8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 910 554 L 910 414 L 840 324 L 820 236" stroke-width="14"/>
+    <path d="M 910 414 L 986 318 L 1020 220" stroke-width="12"/>
+    <path d="M 986 318 L 946 236" stroke-width="8"/>
+  </g>
+
+  <!-- Floating halftone bubbles -->
+  <circle cx="520" cy="108" r="14" fill="#f2efe8" stroke="#16140f" stroke-width="3"/>
+  <circle cx="678" cy="96" r="10" fill="#b3122b"/>
+  <circle cx="816" cy="146" r="12" fill="#f2efe8" stroke="#16140f" stroke-width="3"/>
+</svg>

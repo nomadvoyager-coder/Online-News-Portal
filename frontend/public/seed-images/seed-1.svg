@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <defs>
+    <pattern id="ht-light" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="1.4" fill="#16140f" opacity="0.22"/>
+    </pattern>
+    <pattern id="ht-dense" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="3.5" cy="3.5" r="1.7" fill="#16140f" opacity="0.48"/>
+    </pattern>
+    <pattern id="ht-crimson" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="4.5" cy="4.5" r="1.5" fill="#b3122b" opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="#f2efe8"/>
+  <rect x="24" y="24" width="1152" height="627" fill="#ddd8cc" stroke="#16140f" stroke-width="3"/>
+  <rect x="24" y="24" width="1152" height="627" fill="url(#ht-light)"/>
+
+  <!-- Library Bookshelf (left & center-back) -->
+  <rect x="90" y="64" width="520" height="547" fill="#f2efe8" stroke="#16140f" stroke-width="4"/>
+  <rect x="106" y="80" width="488" height="515" fill="#ddd8cc" stroke="#16140f" stroke-width="2"/>
+  <rect x="106" y="80" width="488" height="120" fill="url(#ht-dense)"/>
+  <rect x="106" y="240" width="488" height="120" fill="url(#ht-dense)"/>
+  <rect x="106" y="400" width="488" height="120" fill="url(#ht-dense)"/>
+
+  <!-- Shelf planks -->
+  <rect x="98" y="200" width="504" height="14" fill="#16140f"/>
+  <rect x="98" y="360" width="504" height="14" fill="#16140f"/>
+  <rect x="98" y="520" width="504" height="14" fill="#16140f"/>
+
+  <!-- Books Row 1 -->
+  <rect x="122" y="102" width="32" height="98" fill="#16140f"/>
+  <rect x="158" y="114" width="26" height="86" fill="#f2efe8" stroke="#16140f" stroke-width="3"/>
+  <rect x="188" y="96" width="38" height="104" fill="#b3122b" stroke="#16140f" stroke-width="3"/>
+  <rect x="230" y="110" width="28" height="90" fill="#ddd8cc" stroke="#16140f" stroke-width="3"/>
+  <rect x="262" y="104" width="34" height="96" fill="#16140f"/>
+  <polygon points="310,200 338,108 366,116 338,200" fill="#f2efe8" stroke="#16140f" stroke-width="3"/>
+  <rect x="420" y="106" width="30" height="94" fill="#16140f"/>
+  <rect x="454" y="118" width="24" height="82" fill="#f2efe8" stroke="#16140f" stroke-width="3"/>
+  <rect x="482" y="100" width="36" height="100" fill="#ddd8cc" stroke="#16140f" stroke-width="3"/>
+  <rect x="522" y="112" width="28" height="88" fill="#16140f"/>
+
+  <!-- Books Row 2 -->
+  <rect x="124" y="264" width="36" height="96" fill="#ddd8cc" stroke="#16140f" stroke-width="3"/>
+  <rect x="164" y="256" width="28" height="104" fill="#16140f"/>
+  <rect x="196" y="272" width="34" height="88" fill="#f2efe8" stroke="#16140f" stroke-width="3"/>
+  <rect x="234" y="260" width="26" height="100" fill="#16140f"/>
+  <rect x="330" y="268" width="32" height="92" fill="#b3122b" stroke="#16140f" stroke-width="3"/>
+  <rect x="366" y="258" width="38" height="102" fill="#16140f"/>
+  <rect x="408" y="274" width="28" height="86" fill="#f2efe8" stroke="#16140f" stroke-width="3"/>
+  <rect x="440" y="264" width="32" height="96" fill="#ddd8cc" stroke="#16140f" stroke-width="3"/>
+
+  <!-- Books Row 3 -->
+  <rect x="130" y="422" width="30" height="98" fill="#16140f"/>
+  <rect x="164" y="432" width="34" height="88" fill="#f2efe8" stroke="#16140f" stroke-width="3"/>
+  <rect x="202" y="418" width="28" height="102" fill="#16140f"/>
+  <rect x="236" y="492" width="120" height="28" fill="#ddd8cc" stroke="#16140f" stroke-width="3"/>
+  <rect x="246" y="466" width="104" height="26" fill="#f2efe8" stroke="#16140f" stroke-width="3"/>
+
+  <!-- Desk & Screen (right foreground) -->
+  <polygon points="520,520 1120,520 1150,611 490,611" fill="#f2efe8" stroke="#16140f" stroke-width="4"/>
+  <rect x="520" y="520" width="600" height="18" fill="#16140f"/>
+  <polygon points="560,538 1100,538 1125,611 535,611" fill="url(#ht-light)"/>
+
+  <!-- Desk Monitor -->
+  <rect x="740" y="486" width="140" height="34" fill="#16140f"/>
+  <rect x="794" y="438" width="32" height="50" fill="#16140f"/>
+  <rect x="650" y="206" width="320" height="232" fill="#16140f" rx="2"/>
+  <rect x="668" y="224" width="284" height="196" fill="#f2efe8"/>
+  <rect x="668" y="224" width="284" height="36" fill="url(#ht-crimson)"/>
+  <line x1="668" y1="260" x2="952" y2="260" stroke="#16140f" stroke-width="3"/>
+
+  <!-- Editorial layout bars inside screen (no text) -->
+  <rect x="688" y="278" width="136" height="84" fill="#ddd8cc" stroke="#16140f" stroke-width="2"/>
+  <rect x="688" y="278" width="136" height="84" fill="url(#ht-dense)"/>
+  <circle cx="756" cy="320" r="22" fill="#b3122b"/>
+  <rect x="840" y="280" width="94" height="10" fill="#16140f"/>
+  <rect x="840" y="302" width="84" height="8" fill="#16140f"/>
+  <rect x="840" y="320" width="90" height="8" fill="#16140f"/>
+  <rect x="840" y="338" width="68" height="8" fill="#16140f"/>
+  <rect x="688" y="378" width="246" height="8" fill="#16140f"/>
+  <rect x="688" y="396" width="204" height="8" fill="#16140f"/>
+
+  <!-- Desk Lamp -->
+  <rect x="996" y="498" width="74" height="22" fill="#16140f"/>
+  <polyline points="1034,498 1068,360 1004,268" fill="none" stroke="#16140f" stroke-width="8" stroke-linecap="square"/>
+  <polygon points="966,282 1030,248 1044,294 976,312" fill="#b3122b" stroke="#16140f" stroke-width="3"/>
+  <polygon points="966,282 976,312 890,420 960,420" fill="url(#ht-light)"/>
+</svg>

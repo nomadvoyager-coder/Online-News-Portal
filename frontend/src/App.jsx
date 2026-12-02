@@ -1,7 +1,10 @@
-import { Link, Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 import { GuestOnly, RequireRole } from './auth/RouteGuards.jsx';
 import { Layout } from './components/Layout.jsx';
-import { ERROR_MESSAGES } from './labels.js';
+import { ArticlePage } from './pages/ArticlePage.jsx';
+import { FrontPage } from './pages/FrontPage.jsx';
+import { NotFoundPage } from './pages/NotFoundPage.jsx';
+import { SearchPage } from './pages/SearchPage.jsx';
 
 function PlaceholderPage({ title, description }) {
   return (
@@ -12,51 +15,13 @@ function PlaceholderPage({ title, description }) {
   );
 }
 
-function NotFoundPage() {
-  return (
-    <section className="empty-state">
-      <h1 className="empty-state-title">{ERROR_MESSAGES.notFound}</h1>
-      <p className="empty-state-text">
-        The address may be incorrect or the article is no longer available.
-      </p>
-      <Link to="/" className="btn btn-secondary">
-        Go to the front page
-      </Link>
-    </section>
-  );
-}
-
 export function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route
-          path="/"
-          element={
-            <PlaceholderPage
-              title="Top articles"
-              description="Front page placeholder — implemented in Milestone F1."
-            />
-          }
-        />
-        <Route
-          path="/search"
-          element={
-            <PlaceholderPage
-              title="Search results"
-              description="Search placeholder — implemented in Milestone F1."
-            />
-          }
-        />
-        <Route
-          path="/article/:id"
-          element={
-            <PlaceholderPage
-              title="Article"
-              description="Article reader placeholder — implemented in Milestone F1."
-            />
-          }
-        />
+        <Route path="/" element={<FrontPage />} />
+        <Route path="/search" element={<SearchPage />} />
+        <Route path="/article/:id" element={<ArticlePage />} />
         <Route
           path="/login"
           element={

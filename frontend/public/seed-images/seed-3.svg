@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <defs>
+    <pattern id="ht-light" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="1.4" fill="#16140f" opacity="0.2"/>
+    </pattern>
+    <pattern id="ht-dense" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="3.5" cy="3.5" r="1.7" fill="#16140f" opacity="0.45"/>
+    </pattern>
+    <pattern id="ht-crimson" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="4.5" cy="4.5" r="1.5" fill="#b3122b" opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="#f2efe8"/>
+  <rect x="24" y="24" width="1152" height="627" fill="#f2efe8" stroke="#16140f" stroke-width="3"/>
+
+  <!-- Sky & Sun -->
+  <rect x="24" y="24" width="1152" height="290" fill="url(#ht-light)"/>
+  <circle cx="980" cy="136" r="56" fill="#b3122b"/>
+  <circle cx="980" cy="136" r="74" fill="none" stroke="#16140f" stroke-width="2" stroke-dasharray="8 8"/>
+
+  <!-- Distant bank & trees -->
+  <path d="M 24 314 Q 240 276 480 304 T 920 296 T 1176 310 L 1176 334 L 24 334 Z" fill="#ddd8cc" stroke="#16140f" stroke-width="3"/>
+  <circle cx="190" cy="264" r="38" fill="#16140f"/>
+  <circle cx="235" cy="274" r="30" fill="#ddd8cc" stroke="#16140f" stroke-width="3"/>
+  <circle cx="740" cy="268" r="34" fill="#16140f"/>
+  <circle cx="785" cy="278" r="24" fill="url(#ht-dense)" stroke="#16140f" stroke-width="2"/>
+
+  <!-- River -->
+  <rect x="24" y="334" width="1152" height="126" fill="#ddd8cc" stroke="#16140f" stroke-width="3"/>
+  <rect x="24" y="334" width="1152" height="126" fill="url(#ht-dense)"/>
+  <path d="M 80 374 Q 180 364 280 374 T 480 374" fill="none" stroke="#f2efe8" stroke-width="4"/>
+  <path d="M 580 412 Q 700 402 820 412 T 1060 412" fill="none" stroke="#f2efe8" stroke-width="4"/>
+  <path d="M 160 434 Q 260 424 360 434" fill="none" stroke="#f2efe8" stroke-width="3"/>
+
+  <!-- Marked Bike Lane -->
+  <rect x="24" y="460" width="1152" height="191" fill="#f2efe8" stroke="#16140f" stroke-width="4"/>
+  <rect x="24" y="460" width="1152" height="16" fill="#16140f"/>
+  <line x1="24" y1="556" x2="1176" y2="556" stroke="#b3122b" stroke-width="6" stroke-dasharray="48 32"/>
+
+  <!-- Bicycle shadow -->
+  <ellipse cx="590" cy="542" rx="220" ry="12" fill="url(#ht-dense)"/>
+
+  <!-- Bicycle -->
+  <!-- Rear wheel -->
+  <circle cx="430" cy="442" r="88" fill="none" stroke="#16140f" stroke-width="10"/>
+  <circle cx="430" cy="442" r="74" fill="none" stroke="#16140f" stroke-width="2"/>
+  <line x1="430" y1="364" x2="430" y2="520" stroke="#16140f" stroke-width="2"/>
+  <line x1="352" y1="442" x2="508" y2="442" stroke="#16140f" stroke-width="2"/>
+  <line x1="375" y1="387" x2="485" y2="497" stroke="#16140f" stroke-width="2"/>
+  <line x1="485" y1="387" x2="375" y2="497" stroke="#16140f" stroke-width="2"/>
+  <circle cx="430" cy="442" r="10" fill="#16140f"/>
+
+  <!-- Front wheel -->
+  <circle cx="750" cy="442" r="88" fill="none" stroke="#16140f" stroke-width="10"/>
+  <circle cx="750" cy="442" r="74" fill="none" stroke="#16140f" stroke-width="2"/>
+  <line x1="750" y1="364" x2="750" y2="520" stroke="#16140f" stroke-width="2"/>
+  <line x1="672" y1="442" x2="828" y2="442" stroke="#16140f" stroke-width="2"/>
+  <line x1="695" y1="387" x2="805" y2="497" stroke="#16140f" stroke-width="2"/>
+  <line x1="805" y1="387" x2="695" y2="497" stroke="#16140f" stroke-width="2"/>
+  <circle cx="750" cy="442" r="10" fill="#16140f"/>
+
+  <!-- Frame (crimson) -->
+  <polygon points="430,442 548,442 668,324 510,324" fill="none" stroke="#b3122b" stroke-width="11" stroke-linejoin="round"/>
+  <line x1="548" y1="442" x2="498" y2="294" stroke="#b3122b" stroke-width="11" stroke-linecap="round"/>
+  <line x1="750" y1="442" x2="658" y2="278" stroke="#b3122b" stroke-width="11" stroke-linecap="round"/>
+
+  <!-- Seat & Handlebars -->
+  <path d="M 468 290 L 532 290 L 520 304 L 474 304 Z" fill="#16140f"/>
+  <path d="M 658 278 L 702 278 C 722 278 726 302 708 310" fill="none" stroke="#16140f" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="548" cy="442" r="18" fill="#ddd8cc" stroke="#16140f" stroke-width="5"/>
+</svg>

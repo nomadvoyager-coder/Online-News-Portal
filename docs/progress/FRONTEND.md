@@ -15,3 +15,17 @@
 - `cd frontend && npm ci`: passed (98 packages installed).
 - `cd frontend && npm run build`: passed (Vite production build succeeded, `dist/index.html` + assets emitted).
 - `cd frontend && npm test`: passed (`vitest run --passWithNoTests`).
+
+
+## Milestone F1: 6 Seed SVGs & Public Pages (S1, S2, S3, S12) — DONE
+
+### Summary
+- Created 6 cohesive editorial woodcut + halftone `<pattern>` SVG illustrations (`frontend/public/seed-images/seed-1.svg` to `seed-6.svg`), all `1200×675`, 3.2 KB – 5.3 KB each (≤ 20 KB), no `<text>`, no external references, using only `--ink` (`#16140f`), `--paper-shade` (`#ddd8cc`), `--paper-light` (`#f2efe8`), and `--crimson` (`#b3122b`).
+- Implemented `src/utils/format.js` (`formatDateTime` in `en-IN`, `isWithin24Hours`, `isImageMediaUrl`, `isSafeExternalUrl`), `src/components/ArticleMedia.jsx` (AM-15 image/external link handling + halftone no-image panel with italic category label), and `src/components/ArticleCard.jsx` (`data-testid="article-card"`).
+- Implemented `src/pages/FrontPage.jsx` (S1: blush hero panel with lead + 3 side items + "Latest" dot if `<24h`, 8-col card grid + 4-col Trending, URL-backed pagination, empty/error/skeleton states), `src/pages/SearchPage.jsx` (S2: 2–100 char client check, total count heading, pagination), `src/pages/ArticlePage.jsx` (S3: single `66ch` column, drop cap on first paragraph, clickable tag links, role-variant interaction bar fixed to bottom on phones with safe-area padding, 180ms like pop, share clipboard + read-only fallback, comments with 500-char counter, `COMMENT_REJECTED` inline error preserving text, Load more, Publisher Delete with R6 confirm), and `src/pages/NotFoundPage.jsx` (S12).
+- Added `src/styles/pages.css` using only CSS custom properties from `tokens.css` and the three font families, and wired S1/S2/S3/S12 in `src/App.jsx`.
+
+### Verification
+- `cd frontend && npm run build`: passed (52 modules transformed, Vite production build succeeded in 127ms).
+- `cd frontend && npm test`: passed (`vitest run --passWithNoTests`).
+- Token & safety checks: zero hard-coded hex colours outside `tokens.css`, zero `dangerouslySetInnerHTML`, all `font-family` declarations use `--font-display`, `--font-ui`, or `--font-accent`.
