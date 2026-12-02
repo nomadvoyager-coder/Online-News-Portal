@@ -66,6 +66,37 @@ Test Files  5 passed (5)
 Tests       61 passed (61)
 ```
 
+## Milestone B4 — Production Serving, Secret Guard & README
+
+### Status
+- **Done:**
+  - Hardened `assertValidEnv()` and `JWT_SECRET` parsing in `backend/src/config/env.js` to trim whitespace and refuse production startup when `JWT_SECRET` is missing, empty/whitespace-only, `< 32` characters, or equal to `PLACEHOLDER_JWT_SECRET`.
+  - Updated `createApp({ frontendDistDir })` in `backend/src/app.js` (defaulting to `<repoRoot>/frontend/dist`) to serve static files via `express.static` and fall back to `index.html` for non-`/api` `GET`/`HEAD` routes when `index.html` exists, after the `/api/*` JSON `404 NOT_FOUND` handler so `/api/*` routes are never intercepted.
+  - Completed `README.md` with project overview, Node.js `24.14.1` prerequisites, setup, environment variables table, dev/prod/seed:reset run instructions, seed accounts table, test commands, project structure, Google OAuth setup note, LDNOOBW (`en`, 2026-12-02) comment filter source/language note, known limitations, and hosted URL placeholder.
+  - Wrote and ran `backend/tests/b4-production.test.js` (TDD RED then GREEN; 10/10 tests passing) and ran `npm test` (6/6 test files, 74/74 backend tests passing) plus a live `NODE_ENV=production` boot check.
+- **Partly done:** None.
+- **Not done:** Live `npm run build && npm start` verification with the real React bundle (pending `frontend/` implementation by the frontend agent).
+
+### Commands & Output (trimmed)
+```text
+$ cd backend && npx vitest run tests/b4-production.test.js   # (RED)
+FAIL tests/b4-production.test.js — 3 failed | 7 passed (10) (whitespace JWT_SECRET + missing static/SPA fallback)
+
+$ npm test   # (GREEN)
+✓ tests/b3-comment-filter.test.js (17 tests)
+✓ tests/b0-health.test.js (4 tests)
+✓ tests/b1-auth.test.js (17 tests)
+✓ tests/b2-workflow.test.js (12 tests)
+✓ tests/b4-production.test.js (10 tests)
+✓ tests/b3-public-interactions.test.js (14 tests)
+Test Files  6 passed (6)
+Tests       74 passed (74)
+
+$ NODE_ENV=production server boot smoke test
+REJECT_STATUS: 1
+PROD_HEALTH: 200 {"status":"ok"}
+```
+
 ## Milestone B1 — Database Connection, Seed Data & Auth (A1–A6)
 
 ### Status

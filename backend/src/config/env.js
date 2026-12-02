@@ -18,7 +18,7 @@ export const PLACEHOLDER_JWT_SECRET =
   'replace-with-a-long-random-string-of-at-least-32-characters';
 
 const nodeEnv = process.env.NODE_ENV || 'development';
-const rawJwtSecret = process.env.JWT_SECRET || '';
+const rawJwtSecret = (process.env.JWT_SECRET || '').trim();
 
 let jwtSecret = rawJwtSecret;
 if (nodeEnv !== 'production' && !jwtSecret) {
@@ -49,11 +49,8 @@ export const env = {
  */
 export function assertValidEnv(config = env) {
   if (config.nodeEnv === 'production') {
-    if (
-      !config.jwtSecret ||
-      config.jwtSecret.length < 32 ||
-      config.jwtSecret === PLACEHOLDER_JWT_SECRET
-    ) {
+    const secret = typeof config.jwtSecret === 'string' ? config.jwtSecret.trim() : '';
+    if (!secret || secret.length < 32 || secret === PLACEHOLDER_JWT_SECRET) {
       throw new Error(
         'FATAL: In production, JWT_SECRET must be set, at least 32 characters, and not the default placeholder.'
       );

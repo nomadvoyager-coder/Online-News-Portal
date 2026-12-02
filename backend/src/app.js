@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import express from 'express';
 import { env } from './config/env.js';
 import { getDb } from './db/connection.js';
@@ -23,6 +25,10 @@ export function createApp(options = {}) {
     options.publicBaseUrl !== undefined ? options.publicBaseUrl : env.publicBaseUrl;
   const mildFilterEnabled =
     options.mildFilterEnabled !== undefined ? options.mildFilterEnabled : env.mildFilterEnabled;
+  const frontendDistDir =
+    options.frontendDistDir !== undefined
+      ? options.frontendDistDir
+      : path.join(env.repoRoot, 'frontend', 'dist');
 
   if (options.seed !== false) {
     seedIfEmpty(db);
@@ -70,6 +76,23 @@ export function createApp(options = {}) {
   app.use('/api', (_req, _res, next) => {
     next(new AppError(404, 'NOT_FOUND', 'Endpoint not found'));
   });
+
+  if (frontendDistDir) {
+    const indexHtmlPath = path.resolve(frontendDistDir, 'index.html');
+    if (fs.existsSync(indexHtmlPath)) {
+      app.use(express.static(path.resolve(frontendDistDir)));
+      app.use((req, res, next) => {
+        if (
+          (req.method === 'GET' || req.method === 'HEAD') &&
+          req.path !== '/api' &&
+          !req.path.startsWith('/api/')
+        ) {
+          return res.sendFile(indexHtmlPath);
+        }
+        return next();
+      });
+    }
+  }
 
   app.use(errorHandler);
 
