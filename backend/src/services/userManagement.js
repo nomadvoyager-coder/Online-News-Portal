@@ -51,9 +51,13 @@ function isGoogleNetworkError(err) {
 }
 
 /**
- * Registers a new local reader account.
+ * Registers a new local user account (reader or journalist).
  */
-export async function registerReader(db, { username, full_name, password }, jwtConfig) {
+export async function registerUser(
+  db,
+  { username, full_name, password, role = 'reader', organisation_name = null, affiliation_id = null },
+  jwtConfig
+) {
   const normalizedUsername = username.toLowerCase();
   if (userRepository.usernameExists(db, normalizedUsername)) {
     throw new AppError(409, 'USERNAME_TAKEN', 'Username is already taken');
@@ -63,10 +67,13 @@ export async function registerReader(db, { username, full_name, password }, jwtC
 
   let user;
   try {
-    user = userRepository.createLocalReader(db, {
+    user = userRepository.createLocalUser(db, {
       username: normalizedUsername,
       fullName: full_name,
       passwordHash,
+      role,
+      organisationName: role === 'journalist' ? organisation_name : null,
+      affiliationId: role === 'journalist' ? affiliation_id : null,
       createdAt: nowIso(),
     });
   } catch (err) {
@@ -184,7 +191,19 @@ export async function loginWithGoogle(
     };
   });
 
-  const result = runGoogleAuth();
+  let result;
+  try {
+    result = runGoogleAuth();
+  } catch (err) {
+    if (String(err?.message || '').includes('UNIQUE constraint failed: users.email')) {
+      throw new AppError(
+        409,
+        'GOOGLE_ACCOUNT_CONFLICT',
+        'This email is already linked to another Google sign-in.'
+      );
+    }
+    throw err;
+  }
   const token = signAuthToken(result.user, jwtConfig);
 
   return {

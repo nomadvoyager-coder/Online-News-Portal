@@ -16,6 +16,12 @@ The seed gives the demo and the tests the same known starting world. It writes d
 | 4 | `reader_asha` | Asha Roy | reader | `Reader@123` |
 | 5 | `reader_imran` | Imran Sheikh | reader | `Reader@123` |
 
+### Journalist profiles (fictional)
+| user_id | username | organisation_name | affiliation_id |
+|---|---|---|---|
+| 1 | `rahul_sen` | Calcutta School of Journalism | `CSJ-2026-014` |
+| 2 | `meera_das` | Eastern Media Institute | `EMI-2026-029` |
+
 **Production rule:** when `NODE_ENV=production`, passwords come from `SEED_JOURNALIST_PASSWORD`, `SEED_PUBLISHER_PASSWORD`, `SEED_READER_PASSWORD`. If one is missing, generate a random password and print it once to the server log. The dev defaults above are used only outside production.
 
 ## Categories (ids 1 to 8, in this order)

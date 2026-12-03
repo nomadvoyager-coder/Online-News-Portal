@@ -102,8 +102,7 @@ export function ArticlePage() {
 
   const role = user?.role || null;
   const isGuest = !user;
-  const isReader = role === 'reader';
-  const isStaff = role === 'journalist' || role === 'publisher';
+  const isLoggedIn = Boolean(user);
   const isPublisher = role === 'publisher';
   const loginUrl = `/login?next=${encodeURIComponent(`/article/${id}`)}`;
 
@@ -112,7 +111,7 @@ export function ArticlePage() {
       setGuestPrompt(true);
       return;
     }
-    if (!isReader || likeBusy || !article) return;
+    if (likeBusy || !article) return;
 
     setLikeBusy(true);
     try {
@@ -144,7 +143,7 @@ export function ArticlePage() {
       setGuestPrompt(true);
       return;
     }
-    if (!isReader || shareBusy || !article) return;
+    if (shareBusy || !article) return;
 
     setShareBusy(true);
     setFallbackShareUrl('');
@@ -189,7 +188,7 @@ export function ArticlePage() {
 
   async function handleCommentSubmit(e) {
     e.preventDefault();
-    if (!isReader || commentBusy) return;
+    if (isGuest || commentBusy) return;
     const trimmed = commentText.trim();
     if (trimmed.length === 0 || trimmed.length > 500) return;
 
@@ -372,8 +371,8 @@ export function ArticlePage() {
             <button
               type="button"
               className={`btn btn-secondary interaction-btn${article.liked_by_me ? ' is-liked' : ''}${likePopping ? ' is-popping' : ''}`}
-              disabled={isStaff || likeBusy}
-              aria-pressed={isReader ? Boolean(article.liked_by_me) : undefined}
+              disabled={likeBusy}
+              aria-pressed={isLoggedIn ? Boolean(article.liked_by_me) : undefined}
               onClick={handleLike}
               data-testid="like-button"
             >
@@ -399,7 +398,7 @@ export function ArticlePage() {
             <button
               type="button"
               className="btn btn-secondary interaction-btn"
-              disabled={isStaff || shareBusy}
+              disabled={shareBusy}
               onClick={handleShare}
               data-testid="share-button"
             >
@@ -428,12 +427,6 @@ export function ArticlePage() {
               <Link to={loginUrl} className="inline-link">
                 {BUTTON_LABELS.login}
               </Link>
-            </p>
-          ) : null}
-
-          {isStaff ? (
-            <p className="interaction-note" data-testid="readers-only-note">
-              Only readers can like, comment or share.
             </p>
           ) : null}
 
@@ -473,13 +466,7 @@ export function ArticlePage() {
             </p>
           ) : null}
 
-          {isStaff ? (
-            <p className="comments-role-note" data-testid="comments-readers-only-note">
-              Only readers can like, comment or share.
-            </p>
-          ) : null}
-
-          {isReader ? (
+          {isLoggedIn ? (
             <form className="comment-form" onSubmit={handleCommentSubmit}>
               <div className="field">
                 <label htmlFor="comment-composer" className="field-label">
@@ -539,6 +526,11 @@ export function ArticlePage() {
                 >
                   <div className="comment-item-header">
                     <span className="comment-author">{comment.user?.full_name || 'Reader'}</span>
+                    {comment.user?.role === 'journalist' || comment.user?.role === 'publisher' ? (
+                      <span className="role-chip">
+                        {comment.user.role === 'journalist' ? 'Journalist' : 'Publisher'}
+                      </span>
+                    ) : null}
                     <time
                       className="comment-time"
                       dateTime={comment.created_at || undefined}

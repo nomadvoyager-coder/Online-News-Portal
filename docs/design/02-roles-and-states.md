@@ -5,7 +5,7 @@
 |---|---|---|
 | Guest | Not logged in | Public pages, read only |
 | Reader | Self-registration or Google | Public pages plus interactions |
-| Journalist | Pre-created | Journalist panel |
+| Journalist | Pre-created or self-registration (with organisation & affiliation ID) | Journalist panel plus interactions |
 | Publisher | Pre-created | Publisher panel |
 
 ## Permission matrix
@@ -16,7 +16,7 @@
 | Register, log in | yes | n/a | n/a | n/a |
 | View feed, category filter, trending | yes | yes | yes | yes |
 | Search, open a published article | yes | yes | yes | yes |
-| Like, comment, share | no | yes | no | no |
+| Like, comment, share | no | yes | yes | yes |
 | Create article | no | no | yes | no |
 | Edit article | no | no | own, in Draft or Changes requested | no |
 | Submit for review | no | no | own | no |
@@ -64,7 +64,7 @@
 Every transition also sets `updated_at`.
 
 ## Illegal transitions (each is a negative test)
-Editing anything not in Draft or Changes requested. Accepting, rejecting or requesting changes on anything not Pending (covers two reviewers racing). Reject or request changes without a reason. Recalling anything not Pending. Any transition out of Deleted. Rejected back to Pending. Submitting with missing fields.
+Editing anything not in Draft or Changes requested. Accepting, rejecting or requesting changes on anything not Pending (for states the Publisher cannot see — `draft`, `rejected`, `modification_required`, `deleted` — Publisher endpoints return `404`; for `published`, they return `409`). Reject or request changes without a reason. Recalling anything not Pending. Any transition out of Deleted. Rejected back to Pending. Submitting with missing fields.
 
 ## Consequences
 - Public feed, search, trending and article page return `published` only. A direct request for any other state gives 404 to everyone, including the author.

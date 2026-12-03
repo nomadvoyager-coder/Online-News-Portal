@@ -102,6 +102,8 @@ function formatQueueItem(row, tags) {
     author: {
       user_id: row.author_id,
       full_name: row.author_name,
+      organisation_name: row.organisation_name ?? null,
+      affiliation_id: row.affiliation_id ?? null,
     },
     tags,
     media_link: row.media_link ?? null,
@@ -146,10 +148,12 @@ export const articleRepository = {
     return (
       db
         .prepare(
-          `SELECT a.*, c.name AS category_name, u.full_name AS author_name
+          `SELECT a.*, c.name AS category_name, u.full_name AS author_name,
+                  jp.organisation_name, jp.affiliation_id
            FROM articles a
            JOIN categories c ON c.category_id = a.category_id
            JOIN users u ON u.user_id = a.author_id
+           LEFT JOIN journalist_profiles jp ON jp.user_id = u.user_id
            WHERE a.article_id = ?`
         )
         .get(articleId) || null
@@ -349,10 +353,12 @@ export const articleRepository = {
     const offset = (page - 1) * limit;
     const rows = db
       .prepare(
-        `SELECT a.*, c.name AS category_name, u.full_name AS author_name
+        `SELECT a.*, c.name AS category_name, u.full_name AS author_name,
+                jp.organisation_name, jp.affiliation_id
          FROM articles a
          JOIN categories c ON c.category_id = a.category_id
          JOIN users u ON u.user_id = a.author_id
+         LEFT JOIN journalist_profiles jp ON jp.user_id = u.user_id
          WHERE a.status = 'pending'
          ORDER BY a.submitted_at ASC, a.article_id ASC
          LIMIT ? OFFSET ?`

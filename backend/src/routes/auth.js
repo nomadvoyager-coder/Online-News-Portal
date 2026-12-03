@@ -18,7 +18,7 @@ export function createAuthRouter({ db, googleClientId, jwtSecret, jwtExpiresIn, 
   router.post('/register', async (req, res, next) => {
     try {
       const input = validateRegisterBody(req.body);
-      const result = await userManagement.registerReader(db, input, jwtConfig);
+      const result = await userManagement.registerUser(db, input, jwtConfig);
       res.status(201).json(result);
     } catch (err) {
       next(err);

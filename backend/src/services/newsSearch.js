@@ -27,8 +27,8 @@ export const newsSearchService = {
 
   getArticle(db, rawId, user) {
     const articleId = parsePositiveIntId(rawId);
-    const readerUserId = user?.role === 'reader' ? user.user_id : null;
-    const article = articleRepository.getPublishedDetail(db, articleId, readerUserId);
+    const viewerUserId = user ? user.user_id : null;
+    const article = articleRepository.getPublishedDetail(db, articleId, viewerUserId);
     if (!article) {
       throw new AppError(404, 'NOT_FOUND', 'Article not found');
     }

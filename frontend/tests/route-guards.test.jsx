@@ -245,4 +245,80 @@ describe('Route guards and post-login redirects', () => {
       expect(screen.getByTestId('location-probe')).toHaveTextContent('/');
     });
   });
+
+  it('S5: Journalist registration toggle shows org/affiliation fields, hides Google button, submits role journalist, and redirects to /journalist', async () => {
+    let registerBody = null;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, options = {}) => {
+      const path = String(url);
+      if (path === '/api/categories') return jsonResponse({ items: [] });
+      if (path === '/api/auth/config') {
+        return jsonResponse({
+          google_enabled: true,
+          google_client_id: 'test-client-id.apps.googleusercontent.com',
+        });
+      }
+      if (path === '/api/auth/register' && options.method === 'POST') {
+        registerBody = JSON.parse(options.body);
+        return jsonResponse(
+          {
+            token: 'journo-jwt',
+            user: {
+              user_id: 10,
+              username: registerBody.username,
+              full_name: registerBody.full_name,
+              role: 'journalist',
+            },
+            message: 'Account created.',
+          },
+          201,
+        );
+      }
+      if (path.startsWith('/api/journalist/articles')) {
+        return jsonResponse({ items: [], total: 0, page: 1, limit: 10 });
+      }
+      return jsonResponse({}, 200);
+    });
+
+    renderApp('/register');
+
+    await waitFor(() => {
+      expect(screen.getByTestId('register-role-reader')).toHaveAttribute('aria-checked', 'true');
+      expect(screen.getByTestId('google-button')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByTestId('register-role-journalist'));
+
+    expect(screen.getByTestId('register-role-journalist')).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByTestId('register-organisation')).toBeInTheDocument();
+    expect(screen.getByTestId('register-affiliation')).toBeInTheDocument();
+    expect(screen.queryByTestId('google-button')).toBeNull();
+    expect(
+      screen.getByText('Your articles are reviewed by the Publisher before they appear.'),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByTestId('register-username'), { target: { value: 'journo_new' } });
+    fireEvent.change(screen.getByTestId('register-fullname'), { target: { value: 'Journo New' } });
+    fireEvent.change(screen.getByTestId('register-organisation'), {
+      target: { value: 'Daily Chronicle' },
+    });
+    fireEvent.change(screen.getByTestId('register-affiliation'), {
+      target: { value: 'DC-2026' },
+    });
+    fireEvent.change(screen.getByTestId('register-password'), { target: { value: 'password123' } });
+    fireEvent.change(screen.getByTestId('register-confirm'), { target: { value: 'password123' } });
+    fireEvent.click(screen.getByTestId('register-submit'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('location-probe')).toHaveTextContent('/journalist');
+    });
+
+    expect(registerBody).toEqual({
+      username: 'journo_new',
+      full_name: 'Journo New',
+      password: 'password123',
+      role: 'journalist',
+      organisation_name: 'Daily Chronicle',
+      affiliation_id: 'DC-2026',
+    });
+  });
 });

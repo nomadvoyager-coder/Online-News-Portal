@@ -63,9 +63,8 @@ Layout: category, headline, byline (author, date), tags, image or media link, co
 | Viewer | Like / Share | Comment box |
 |---|---|---|
 | Guest | Visible with counts; clicking shows "Log in to like this article." with a Log in link (`next` = this page) | "Log in to join the discussion." |
-| Reader | Works | Works |
-| Journalist, Publisher | Visible, disabled, with "Only readers can like, comment or share." | same note |
-| Publisher | Also a **Delete** button, confirm "Remove this article from the portal? This can't be undone." then R6 | none |
+| Logged-in (Reader, Journalist, Publisher) | Works | Works (comments show small role chip for Journalist/Publisher) |
+| Publisher | Also a **Delete** button, confirm "Remove this article from the portal? This can't be undone." then R6 | Works |
 
 Like (I1): use response `liked` and `like_count`. Share (I3): copy `share_url` to the clipboard and toast "Link copied"; if blocked show the URL in a read-only field. Comment (I2): textarea with live counter (max 500), **Post comment** disabled when empty or over 500; on success prepend the returned comment and update the count; on `COMMENT_REJECTED` show the message under the box and keep the text.
 
@@ -73,8 +72,8 @@ Like (I1): use response `liked` and `like_count`. Share (I3): copy `share_url` t
 Username, password, **Log in**. `INVALID_CREDENTIALS`: "Wrong username or password." Then a divider and **Continue with Google**, shown **only when A6 says `google_enabled`** (if the config call fails, no button). Errors: `INVALID_GOOGLE_TOKEN` "Google sign-in didn't work. Try again or use your username and password."; 503 "Google sign-in isn't available right now. Use your username and password." Note under the button: "Google sign-in is for readers." Link: "New here? Create an account". Success toast is the server `message`.
 Google: load `https://accounts.google.com/gsi/client`, initialise with the client ID from A6, JavaScript callback mode; the callback posts `credential` to A5.
 
-### S5 Create account `/register` (FR-1.1)
-Username, full name, password, confirm password (browser-only check, not sent), **Create account**. Hints: username "3 to 30 characters: letters, numbers, underscore"; password "8 to 72 characters". `USERNAME_TAKEN` under the username. Success logs in directly. Same Google button rules. Text: "Accounts created here are Reader accounts."
+### S5 Create account `/register` (FR-1.1, FR-1.6)
+Two choice buttons **Reader** / **Journalist** (default Reader, radio-group semantics). Username, full name, password, confirm password (browser-only check, not sent), **Create account**. In Journalist mode: shows two additional required fields (**Organisation name** 2 to 150 chars, **Affiliation ID** 2 to 50 chars matching `^[A-Za-z0-9 ./_-]{2,50}$`), hides the Google button, and shows note "Your articles are reviewed by the Publisher before they appear." Hints: username "3 to 30 characters: letters, numbers, underscore"; password "8 to 72 characters". `USERNAME_TAKEN` under the username. Success logs in directly (Reader to `/`, Journalist to `/journalist`, or `next` if present). Same Google button rules in Reader mode.
 
 ### S6 My articles `/journalist` (FR-2.4)
 Data: J2 with optional `status`. **New article** button; filter tabs (All, Draft, Pending review, Changes requested, Published, Rejected); rows show title, category, status badge, last updated; Rejected and Changes requested rows show the first 100 characters of the review note.
@@ -98,11 +97,11 @@ Data: J3. Shows the article as readers would, a status badge, and a highlighted 
 ### S9 Edit article `/journalist/articles/:id/edit` (FR-2.3)
 Data: J3 pre-fills. If status is not Draft or Changes requested, redirect to S8 with toast "This article can't be edited right now." Same form as S7. **Save changes** (J4) and **Submit for review** or **Resubmit for review** (J4 then J5, same safe-failure rule). For Changes requested show the feedback box above the form.
 
-### S10 Review queue `/publisher` (FR-4.1)
-Data: R1, oldest first, limit 10, paginated. Table: title, author, category, submitted date, **View** button (row also clickable). Empty: "Nothing is waiting for review."
+### S10 Review queue `/publisher` (FR-4.1, FR-4.6)
+Data: R1, oldest first, limit 10, paginated. Table: title, author (with `organisation_name` and `affiliation_id`), category, submitted date, **View** button (row also clickable). Empty: "Nothing is waiting for review."
 
-### S11 Review article `/publisher/articles/:id` (FR-4.2 to 4.4)
-Data: R2. Read-only render plus a sticky action bar: **Accept**, **Request changes**, **Reject**. Accept shows confirm "Publish this article now?" (R3). Request changes (R5) and Reject (R4) open a dialog with a textarea, counter (5 to 1000) and a disabled-until-valid submit. After success toast the message and return to S10. On 409 or 404 toast "This article is no longer pending." and return to S10.
+### S11 Review article `/publisher/articles/:id` (FR-4.2 to 4.4, FR-4.6)
+Data: R2. Read-only render (including author's `organisation_name` and `affiliation_id`) plus a sticky action bar: **Accept**, **Request changes**, **Reject**. Accept shows confirm "Publish this article now?" (R3). Request changes (R5) and Reject (R4) open a dialog with a textarea, counter (5 to 1000) and a disabled-until-valid submit. After success toast the message and return to S10. On 409 or 404 toast "This article is no longer pending." and return to S10.
 
 ### S12 Page not found
 "We can't find that page." and a link "Go to the front page". Also used for any article that is not visible.
@@ -118,10 +117,10 @@ Data: R2. Read-only render plus a sticky action bar: **Accept**, **Request chang
 ## 6. `data-testid` list (required; tests depend on these, not on CSS)
 Global: `site-masthead`, `nav-menu-toggle`, `nav-search-toggle`, `search-input`, `nav-category-{category_id}`, `drawer`, `login-link`, `register-link`, `user-menu`, `dashboard-link`, `logout-button`, `toast`, `error-banner`, `confirm-dialog`, `confirm-yes`, `confirm-no`, `retry-button`.
 Front page: `hero`, `hero-lead`, `hero-side-item`, `article-card`, `trending-item`, `page-prev`, `page-next`.
-Article: `article-title`, `like-button`, `like-count`, `share-button`, `share-count`, `comment-input`, `comment-submit`, `comment-item`, `comment-count`, `comments-load-more`, `delete-article-button`, `login-prompt`, `readers-only-note`.
-Auth: `login-username`, `login-password`, `login-submit`, `google-button`, `register-username`, `register-fullname`, `register-password`, `register-confirm`, `register-submit`.
+Article: `article-title`, `like-button`, `like-count`, `share-button`, `share-count`, `comment-input`, `comment-submit`, `comment-item`, `comment-count`, `comments-load-more`, `delete-article-button`, `login-prompt`.
+Auth: `login-username`, `login-password`, `login-submit`, `google-button`, `register-role-reader`, `register-role-journalist`, `register-username`, `register-fullname`, `register-organisation`, `register-affiliation`, `register-password`, `register-confirm`, `register-submit`.
 Journalist: `new-article-button`, `status-tab-{status}`, `article-row`, `action-view`, `action-edit`, `action-submit`, `action-recall`, `action-delete`, `feedback-box`, `field-title`, `field-category`, `field-content`, `field-tags`, `field-media-link`, `save-draft`, `submit-review`.
-Publisher: `queue-row`, `accept-button`, `reject-button`, `request-changes-button`, `reason-input`, `reason-submit`.
+Publisher: `queue-row`, `review-author-organisation`, `review-author-id`, `accept-button`, `reject-button`, `request-changes-button`, `reason-input`, `reason-submit`.
 
 ## 7. Coverage
 Every Must FR appears on a screen: FR-1.3 (guards), FR-2.1 S7, FR-2.2 S7/S9, FR-2.3 S9, FR-2.4 S6/S8, FR-3.1/3.3/3.4 S1/S2/S3, FR-4.1 S10, FR-4.2 to 4.4 S11, FR-5.1 to 5.5 S3. Shoulds: FR-1.4 header menu, FR-1.5 S4/S5, FR-2.6 S6/S8, FR-3.2 and 3.5 S1, FR-4.5 S3.

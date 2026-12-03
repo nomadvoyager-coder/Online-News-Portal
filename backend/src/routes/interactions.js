@@ -1,15 +1,14 @@
 import { Router } from 'express';
-import { requireAuth, requireRole } from '../middleware/auth.js';
+import { requireAuth } from '../middleware/auth.js';
 import { interactionsService } from '../services/interactions.js';
 
 /**
- * Creates the reader interaction router (I1-I3).
+ * Creates the authenticated user interaction router (I1-I3).
  */
 export function createInteractionsRouter({ db, publicBaseUrl, mildFilterEnabled }) {
   const router = Router();
-  const requireReader = [requireAuth, requireRole('reader')];
 
-  router.post('/:id/like', ...requireReader, (req, res, next) => {
+  router.post('/:id/like', requireAuth, (req, res, next) => {
     try {
       const result = interactionsService.toggleLike(db, req.user.user_id, req.params.id);
       res.status(200).json(result);
@@ -18,7 +17,7 @@ export function createInteractionsRouter({ db, publicBaseUrl, mildFilterEnabled 
     }
   });
 
-  router.post('/:id/comments', ...requireReader, (req, res, next) => {
+  router.post('/:id/comments', requireAuth, (req, res, next) => {
     try {
       const result = interactionsService.addComment(
         db,
@@ -33,7 +32,7 @@ export function createInteractionsRouter({ db, publicBaseUrl, mildFilterEnabled 
     }
   });
 
-  router.post('/:id/share', ...requireReader, (req, res, next) => {
+  router.post('/:id/share', requireAuth, (req, res, next) => {
     try {
       const result = interactionsService.recordShare(
         db,

@@ -769,7 +769,7 @@
   max-width: 54ch;
 }
 
-/* Dashboard tables -> stacked cards below 768px */
+/* Dashboard tables -> stacked cards below 1024px */
 .data-table {
   width: 100%;
   border-collapse: collapse;
@@ -795,7 +795,7 @@
   background: var(--surface-tint);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .data-table thead {
     display: none;
   }

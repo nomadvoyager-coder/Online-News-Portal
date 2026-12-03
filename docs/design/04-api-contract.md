@@ -29,6 +29,7 @@
 | 404 | `NOT_FOUND` | Missing, or not visible to this caller |
 | 409 | `INVALID_STATE` | Transition not allowed from the current state |
 | 409 | `USERNAME_TAKEN` | Registration with an existing username |
+| 409 | `GOOGLE_ACCOUNT_CONFLICT` | Google email is already linked to another Google sign-in |
 | 500 | `INTERNAL_ERROR` | Anything unexpected. Generic message, never a stack trace |
 | 503 | `GOOGLE_NOT_CONFIGURED` | `GOOGLE_CLIENT_ID` not set |
 | 503 | `GOOGLE_UNAVAILABLE` | Could not reach Google for signing keys |
@@ -41,6 +42,9 @@ Check order is in `02-roles-and-states.md` (401, 403, 404, ownership 403, state 
 | `username` | 3 to 30 chars, letters, digits, underscore; stored lowercase; unique |
 | `full_name` | 2 to 80 chars, trimmed |
 | `password` | 8 to 72 chars |
+| `role` | optional on `A1`, whitelist `['reader', 'journalist']` (omitted = `'reader'`, anything else -> 400 `fields.role`) |
+| `organisation_name` | required when `role === 'journalist'`, 2 to 150 chars trimmed (ignored & not stored for `reader`) |
+| `affiliation_id` | required when `role === 'journalist'`, trimmed, `^[A-Za-z0-9 ./_-]{2,50}$` (ignored & not stored for `reader`) |
 | `title` | 5 to 200 chars, trimmed |
 | `content` | 50 to 20,000 chars |
 | `category_id` | must exist |
@@ -64,9 +68,9 @@ Check order is in `02-roles-and-states.md` (401, 403, 404, ownership 403, state 
   "like_count": 4, "comment_count": 2, "share_count": 1 }
 
 // ArticleDetail = ArticleSummary + { "content": "...", "liked_by_me": false }
-// liked_by_me is true only if a Reader token is sent and that Reader has liked it.
+// liked_by_me is true if any logged-in user (Reader, Journalist, Publisher) has liked it.
 
-// QueueItem (R1) = { article_id, title, excerpt, category, author, tags, media_link, submitted_at }
+// QueueItem (R1) = { article_id, title, excerpt, category, author: { user_id, full_name, organisation_name, affiliation_id }, tags, media_link, submitted_at }
 // ReviewArticle (R2) = QueueItem + { content, status, published_at }
 
 // OwnerArticle (J1, J3, J4 and in J5/J6) = all editable fields plus status:
@@ -78,7 +82,7 @@ Check order is in `02-roles-and-states.md` (401, 403, 404, ownership 403, state 
 // OwnerArticleListItem (J2) = OwnerArticle without "content", with "excerpt"
 
 // Comment
-{ "interaction_id": 41, "user": { "user_id": 9, "full_name": "Asha Roy" },
+{ "interaction_id": 41, "user": { "user_id": 9, "full_name": "Asha Roy", "role": "reader" },
   "comment_text": "...", "created_at": "..." }
 ```
 `excerpt` rule: first 200 characters of `content`, line breaks turned into spaces, trimmed, with "…" appended if cut.
@@ -98,11 +102,11 @@ Counts: `like_count`, `comment_count`, `share_count` are `COUNT(*)` over `intera
 ### 4.1 Auth and utility
 | # | Method and path | Role | Request | Success | Errors | FR |
 |---|---|---|---|---|---|---|
-| A1 | `POST /api/auth/register` | any | `{username, full_name, password}` | 201 `{token, user, message}`; creates a **reader** only | 400, 409 | 1.1 |
+| A1 | `POST /api/auth/register` | any | `{username, full_name, password, role?, organisation_name?, affiliation_id?}` | 201 `{token, user, message}`; creates `reader` or `journalist` (+ profile in one transaction) | 400, 409 | 1.1, 1.6 |
 | A2 | `POST /api/auth/login` | any | `{username, password}` | 200 `{token, user, message}` | 400, 401 `INVALID_CREDENTIALS` | 1.2 |
 | A3 | `GET /api/auth/me` | logged in | none | 200 `{user}` | 401 | 1.3 |
 | A4 | `GET /api/health` | any | none | 200 `{status:"ok"}` | none | none |
-| A5 | `POST /api/auth/google` | any | `{credential}` | 200 `{token, user, is_new_user, message}` | 400, 401 `INVALID_GOOGLE_TOKEN`, 503 | 1.5 |
+| A5 | `POST /api/auth/google` | any | `{credential}` | 200 `{token, user, is_new_user, message}` | 400, 401 `INVALID_GOOGLE_TOKEN`, 409 `GOOGLE_ACCOUNT_CONFLICT`, 503 | 1.5 |
 | A6 | `GET /api/auth/config` | any | none | 200 `{google_enabled, google_client_id}` (`null` when disabled) | none | 1.5 |
 
 A password login for a Google-only account (no password) returns `INVALID_CREDENTIALS`.
@@ -119,12 +123,12 @@ A password login for a Google-only account (no password) returns `INVALID_CREDEN
 
 **Search (P2).** Split `q` on whitespace, at most 5 terms. An article matches if **every** term appears (case-insensitive) in title, content, or an exact tag. Escape `%` and `_` in input. Parameterized SQL only. `sort` and `status` values come from fixed whitelists.
 
-### 4.3 Reader interactions (role: reader only; Journalist and Publisher get 403)
+### 4.3 Interactions (any logged-in role: Reader, Journalist, Publisher; Guests get 401)
 | # | Method and path | Request | Success | Errors | FR |
 |---|---|---|---|---|---|
-| I1 | `POST /api/articles/:id/like` | none | 200 `{liked, like_count, message}`; toggles; runs in a transaction | 401, 403, 404 | 5.1, 5.5 |
-| I2 | `POST /api/articles/:id/comments` | `{comment_text}` | 201 `{comment, comment_count, message}` | 400 `COMMENT_REJECTED`, 401, 403, 404 | 5.2, 5.3, 5.5 |
-| I3 | `POST /api/articles/:id/share` | none | 200 `{share_count, share_url, message}`; `share_url` is `PUBLIC_BASE_URL/article/:id`; each call adds one share row | 401, 403, 404 | 5.4, 5.5 |
+| I1 | `POST /api/articles/:id/like` | none | 200 `{liked, like_count, message}`; toggles; runs in a transaction | 401, 404 | 5.1, 5.5 |
+| I2 | `POST /api/articles/:id/comments` | `{comment_text}` | 201 `{comment, comment_count, message}` | 400 `COMMENT_REJECTED`, 401, 404 | 5.2, 5.3, 5.5 |
+| I3 | `POST /api/articles/:id/share` | none | 200 `{share_count, share_url, message}`; `share_url` is `PUBLIC_BASE_URL/article/:id`; each call adds one share row | 401, 404 | 5.4, 5.5 |
 
 ### 4.4 Journalist (role: journalist; ownership checked)
 | # | Method and path | Request | Success | Errors | FR | Transition |

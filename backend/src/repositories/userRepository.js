@@ -40,17 +40,41 @@ export function usernameExists(db, username) {
 }
 
 /**
- * Creates a local reader user and returns the public user shape.
+ * Creates a local user (and journalist_profiles row when role is 'journalist') in one transaction,
+ * returning the public user shape.
  */
-export function createLocalReader(db, { username, fullName, passwordHash, createdAt }) {
-  const result = db
-    .prepare(
-      `INSERT INTO users (username, full_name, password_hash, role, auth_provider, google_sub, email, created_at)
-       VALUES (?, ?, ?, 'reader', 'local', NULL, NULL, ?)`
-    )
-    .run(username, fullName, passwordHash, createdAt);
+export function createLocalUser(
+  db,
+  {
+    username,
+    fullName,
+    passwordHash,
+    role = 'reader',
+    organisationName = null,
+    affiliationId = null,
+    createdAt,
+  }
+) {
+  const tx = db.transaction(() => {
+    const result = db
+      .prepare(
+        `INSERT INTO users (username, full_name, password_hash, role, auth_provider, google_sub, email, created_at)
+         VALUES (?, ?, ?, ?, 'local', NULL, NULL, ?)`
+      )
+      .run(username, fullName, passwordHash, role, createdAt);
 
-  return findPublicById(db, result.lastInsertRowid);
+    const userId = result.lastInsertRowid;
+    if (role === 'journalist') {
+      db.prepare(
+        `INSERT INTO journalist_profiles (user_id, organisation_name, affiliation_id)
+         VALUES (?, ?, ?)`
+      ).run(userId, organisationName, affiliationId);
+    }
+
+    return findPublicById(db, userId);
+  });
+
+  return tx();
 }
 
 /**

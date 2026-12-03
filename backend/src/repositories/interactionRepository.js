@@ -41,7 +41,7 @@ export const interactionRepository = {
 
     const rows = db
       .prepare(
-        `SELECT i.interaction_id, i.user_id, u.full_name, i.comment_text, i.created_at
+        `SELECT i.interaction_id, i.user_id, u.full_name, u.role, i.comment_text, i.created_at
          FROM interactions i
          JOIN users u ON u.user_id = i.user_id
          WHERE i.article_id = ? AND i.type = 'comment'
@@ -55,6 +55,7 @@ export const interactionRepository = {
       user: {
         user_id: row.user_id,
         full_name: row.full_name,
+        role: row.role,
       },
       comment_text: row.comment_text,
       created_at: row.created_at,
@@ -75,7 +76,7 @@ export const interactionRepository = {
       const interactionId = Number(info.lastInsertRowid);
       const row = db
         .prepare(
-          `SELECT i.interaction_id, i.user_id, u.full_name, i.comment_text, i.created_at
+          `SELECT i.interaction_id, i.user_id, u.full_name, u.role, i.comment_text, i.created_at
            FROM interactions i
            JOIN users u ON u.user_id = i.user_id
            WHERE i.interaction_id = ?`
@@ -89,6 +90,7 @@ export const interactionRepository = {
           user: {
             user_id: row.user_id,
             full_name: row.full_name,
+            role: row.role,
           },
           comment_text: row.comment_text,
           created_at: row.created_at,

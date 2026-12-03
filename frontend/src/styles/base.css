@@ -145,11 +145,6 @@ textarea {
   to { transform: scaleX(1); }
 }
 
-@keyframes navFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
 .is-front-page .masthead-wordmark {
   animation: mastheadFadeIn 500ms ease-out both;
 }
@@ -157,10 +152,6 @@ textarea {
 .is-front-page .masthead-double-rule {
   transform-origin: center;
   animation: doubleRuleDraw 700ms ease-out both;
-}
-
-.is-front-page .site-nav-inner {
-  animation: navFadeIn 300ms ease-out 450ms both;
 }
 
 @media (prefers-reduced-motion: reduce) {

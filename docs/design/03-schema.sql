@@ -25,6 +25,12 @@ CREATE TABLE IF NOT EXISTS users (
   )
 );
 
+CREATE TABLE IF NOT EXISTS journalist_profiles (
+  user_id           INTEGER PRIMARY KEY REFERENCES users(user_id),
+  organisation_name VARCHAR(150) NOT NULL CHECK (LENGTH(TRIM(organisation_name)) BETWEEN 2 AND 150),
+  affiliation_id    VARCHAR(50)  NOT NULL CHECK (LENGTH(TRIM(affiliation_id)) BETWEEN 2 AND 50)
+);
+
 CREATE TABLE IF NOT EXISTS categories (
   category_id    INTEGER PRIMARY KEY AUTOINCREMENT,
   name           VARCHAR(40)  NOT NULL UNIQUE

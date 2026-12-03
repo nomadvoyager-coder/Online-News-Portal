@@ -307,6 +307,22 @@ export function PublisherReviewPage() {
           </h1>
           <div className="article-byline article-byline--detail">
             <span>By {article.author?.full_name || 'Unknown author'}</span>
+            {article.author?.organisation_name ? (
+              <>
+                <span className="meta-sep" aria-hidden="true" />
+                <span data-testid="review-author-organisation">
+                  {article.author.organisation_name}
+                </span>
+              </>
+            ) : null}
+            {article.author?.affiliation_id ? (
+              <>
+                <span className="meta-sep" aria-hidden="true" />
+                <span data-testid="review-author-id">
+                  ID: {article.author.affiliation_id}
+                </span>
+              </>
+            ) : null}
             <span className="meta-sep" aria-hidden="true" />
             <span>Submitted {formatDateTime(article.submitted_at)}</span>
           </div>

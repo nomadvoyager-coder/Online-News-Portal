@@ -63,6 +63,8 @@ describe('B3: Public feed, search & interactions (P1-P4, I1-I3)', () => {
         comment_count: 0,
         share_count: 0,
       });
+      expect(res.body.items[0].author.organisation_name).toBeUndefined();
+      expect(res.body.items[0].author.affiliation_id).toBeUndefined();
       expect(res.body.items[0].content).toBeUndefined();
     });
 
@@ -148,43 +150,66 @@ describe('B3: Public feed, search & interactions (P1-P4, I1-I3)', () => {
         .set('Authorization', `Bearer ${ashaToken}`);
       expect(readerRes.status).toBe(200);
       expect(readerRes.body.liked_by_me).toBe(true);
+      expect(readerRes.body.author.organisation_name).toBeUndefined();
+      expect(readerRes.body.author.affiliation_id).toBeUndefined();
     });
 
-    it('paginates comments in descending order', async () => {
+    it('paginates comments in descending order with user.role', async () => {
       const res = await request(app).get('/api/articles/1/comments?page=1&limit=5');
       expect(res.status).toBe(200);
       expect(res.body.total).toBe(12);
       expect(res.body.items).toHaveLength(5);
       expect(res.body.items[0]).toMatchObject({
         interaction_id: expect.any(Number),
-        user: { user_id: expect.any(Number), full_name: expect.any(String) },
+        user: {
+          user_id: expect.any(Number),
+          full_name: expect.any(String),
+          role: 'reader',
+        },
         comment_text: expect.any(String),
         created_at: expect.any(String),
       });
     });
   });
 
-  describe('I1-I3: Reader interactions', () => {
-    it('rejects unauthenticated requests with 401 and journalist/publisher with 403', async () => {
-      const unauth = await request(app).post('/api/articles/4/like');
-      expect(unauth.status).toBe(401);
+  describe('I1-I3: Authenticated interactions (Reader, Journalist, Publisher)', () => {
+    it('rejects unauthenticated requests with 401 and allows reader, journalist, and publisher', async () => {
+      const unauthLike = await request(app).post('/api/articles/4/like');
+      expect(unauthLike.status).toBe(401);
+      const unauthComment = await request(app)
+        .post('/api/articles/4/comments')
+        .send({ comment_text: 'Guest comment' });
+      expect(unauthComment.status).toBe(401);
+      const unauthShare = await request(app).post('/api/articles/4/share');
+      expect(unauthShare.status).toBe(401);
 
-      for (const token of [journalistToken, publisherToken]) {
+      for (const [role, token] of [
+        ['journalist', journalistToken],
+        ['publisher', publisherToken],
+      ]) {
         const likeRes = await request(app)
           .post('/api/articles/4/like')
           .set('Authorization', `Bearer ${token}`);
-        expect(likeRes.status).toBe(403);
+        expect(likeRes.status).toBe(200);
+        expect(likeRes.body.liked).toBe(true);
+
+        const detailAfterLike = await request(app)
+          .get('/api/articles/4')
+          .set('Authorization', `Bearer ${token}`);
+        expect(detailAfterLike.status).toBe(200);
+        expect(detailAfterLike.body.liked_by_me).toBe(true);
 
         const commentRes = await request(app)
           .post('/api/articles/4/comments')
           .set('Authorization', `Bearer ${token}`)
-          .send({ comment_text: 'Great article' });
-        expect(commentRes.status).toBe(403);
+          .send({ comment_text: `Comment from ${role}` });
+        expect(commentRes.status).toBe(201);
+        expect(commentRes.body.comment.user.role).toBe(role);
 
         const shareRes = await request(app)
           .post('/api/articles/4/share')
           .set('Authorization', `Bearer ${token}`);
-        expect(shareRes.status).toBe(403);
+        expect(shareRes.status).toBe(200);
       }
     });
 
@@ -218,7 +243,7 @@ describe('B3: Public feed, search & interactions (P1-P4, I1-I3)', () => {
       expect(okRes.body.comment_count).toBe(1);
       expect(okRes.body.comment).toMatchObject({
         interaction_id: expect.any(Number),
-        user: { user_id: 4, full_name: 'Asha Roy' },
+        user: { user_id: 4, full_name: 'Asha Roy', role: 'reader' },
         comment_text: 'Very helpful monsoon tips!',
         created_at: expect.any(String),
       });

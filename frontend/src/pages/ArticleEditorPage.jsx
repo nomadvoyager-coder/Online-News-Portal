@@ -311,7 +311,6 @@ export function ArticleEditorPage({ mode }) {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            handleSaveOrSubmit(false);
           }}
           noValidate
         >
@@ -482,9 +481,10 @@ export function ArticleEditorPage({ mode }) {
 
           <div className="editor-actions">
             <button
-              type="submit"
+              type="button"
               className="btn btn-secondary"
               disabled={Boolean(busyMode)}
+              onClick={() => handleSaveOrSubmit(false)}
               data-testid="save-draft"
             >
               {busyMode === 'save' ? (

@@ -77,6 +77,13 @@ export function seedIfEmpty(db, config = env) {
       insertUser.run(id, username, fullName, passwordHash, role, userCreatedAt);
     }
 
+    const insertJournalistProfile = db.prepare(`
+      INSERT INTO journalist_profiles (user_id, organisation_name, affiliation_id)
+      VALUES (?, ?, ?)
+    `);
+    insertJournalistProfile.run(1, 'Calcutta School of Journalism', 'CSJ-2026-014');
+    insertJournalistProfile.run(2, 'Eastern Media Institute', 'EMI-2026-029');
+
     const insertCategory = db.prepare('INSERT INTO categories (category_id, name) VALUES (?, ?)');
     CATEGORIES.forEach((name, idx) => {
       insertCategory.run(idx + 1, name);

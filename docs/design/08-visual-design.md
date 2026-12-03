@@ -225,14 +225,14 @@ Single centred column, text at most 66ch (about 720px); image up to 960px wide.
 | Banner | Full-width inside forms, crimson 2px left border, `--paper-light` background. |
 | Skeleton | Paper-shade blocks with a very slow 1.6s shimmer. |
 | Dashboard panel | "Desk" surface: `rgba(242,239,232,.7)` background, 1px `--rule` border, 24px padding. |
-| Tables (dashboards) | Hairline row rules, header Inter 600 13px `--ink-soft`, row hover `rgba(255,255,255,.35)`. **Below 768px each row becomes a stacked card** (title, status chip, then actions). |
+| Tables (dashboards) | Hairline row rules, header Inter 600 13px `--ink-soft`, row hover `rgba(255,255,255,.35)`. **Below 1024px each row becomes a stacked card** (title, status chip, then actions). |
 | Empty state | Instrument Serif italic 1.6rem title, one Inter sentence, and the next action as a button. |
 
 ## 11. Images and the six seed illustrations
 `frontend/public/seed-images/seed-1.svg` to `seed-6.svg`, each 1200 x 675, at most 20 KB, no text, no external references. Style: simple editorial woodcut-like geometry using only `--ink`, `--paper-shade`, `--paper-light` and `--crimson`, with halftone dot patterns (`<pattern>`) for shading. Subjects: 1 a library bookshelf and a desk screen, 2 a football and goalposts, 3 a bicycle on a marked lane beside a river, 4 an umbrella in rain, 5 loaves on a bakery counter, 6 branching coral shapes. They must look like one set. The hero must look good with and without images.
 
 ## 12. Motion (restrained)
-- **One orchestrated moment, on the front page only:** the masthead name fades in (opacity 0 to 1, 500ms), the double rule draws from the centre outwards (`scaleX` 0 to 1, 700ms, ease-out), then the nav row fades in (300ms, delayed 450ms). Under one second in total. Nothing else animates on load. **No fade-and-slide entrances on cards or sections.**
+- **One orchestrated moment, on the front page only:** the masthead name fades in (opacity 0 to 1, 500ms), and the double rule draws from the centre outwards (`scaleX` 0 to 1, 700ms, ease-out). Under one second in total. Nothing else animates on load (the nav row is always visible immediately). **No fade-and-slide entrances on cards or sections.**
 - Motion that answers an action is fine: headline underline colour on hover (120ms), like pop, toast and dialog entrance, drawer slide (220ms).
 - `@media (prefers-reduced-motion: reduce)`: remove all of the above; everything appears instantly.
 
@@ -242,7 +242,7 @@ Breakpoints: up to 479, 480 to 767, 768 to 1023, 1024 and up (1440 sets the max 
 - Touch targets at least 44px. No hover-only functionality.
 - Inputs 16px font size. Respect safe areas: `padding: env(safe-area-inset-*)` for the fixed bottom bar and drawer. Use `100dvh`, not `100vh`.
 - Images use `max-width: 100%`, intrinsic `width`/`height` or `aspect-ratio` to prevent layout shift, `loading="lazy"` except the lead image.
-- Dashboard tables become stacked cards below 768px. Dialogs become bottom sheets below 768px.
+- Dashboard tables become stacked cards below 1024px. Dialogs become bottom sheets below 768px.
 
 ## 14. Accessibility floor
 Landmarks (`header`, `nav aria-label="Categories"`, `main id="main"`, `footer`), one `<h1>` per page, `lang="en"`, descriptive alt text (the article title) on content images, labelled form fields, errors linked by `aria-describedby`, toasts in live regions, visible keyboard focus, full keyboard operation of the drawer, dialogs and menus, contrast at least 4.5:1 for text (7:1 for body), reduced-motion respected.

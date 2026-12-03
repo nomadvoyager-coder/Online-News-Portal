@@ -1,6 +1,8 @@
 import { AppError } from './errors.js';
 
 const USERNAME_RE = /^[a-z0-9_]{3,30}$/;
+const ALLOWED_REGISTER_ROLES = ['reader', 'journalist'];
+const AFFILIATION_ID_RE = /^[A-Za-z0-9 ./_-]{2,50}$/;
 
 /**
  * Parses a positive integer route parameter; throws 404 NOT_FOUND for non-numeric or invalid IDs.
@@ -17,7 +19,7 @@ export function parsePositiveIntId(raw) {
 }
 
 /**
- * Validates registration payload and returns normalized { username, full_name, password }.
+ * Validates registration payload and returns normalized { username, full_name, password, role, organisation_name, affiliation_id }.
  */
 export function validateRegisterBody(body) {
   const data = body && typeof body === 'object' ? body : {};
@@ -38,6 +40,30 @@ export function validateRegisterBody(body) {
     fields.password = 'Password must be 8 to 72 characters';
   }
 
+  const role = data.role === undefined ? 'reader' : data.role;
+  if (typeof role !== 'string' || !ALLOWED_REGISTER_ROLES.includes(role)) {
+    fields.role = 'Role must be reader or journalist';
+  }
+
+  let organisationName = null;
+  let affiliationId = null;
+  if (role === 'journalist') {
+    const rawOrg = typeof data.organisation_name === 'string' ? data.organisation_name.trim() : '';
+    if (rawOrg.length < 2 || rawOrg.length > 150) {
+      fields.organisation_name = 'Organisation name must be 2 to 150 characters';
+    } else {
+      organisationName = rawOrg;
+    }
+
+    const rawAff = typeof data.affiliation_id === 'string' ? data.affiliation_id.trim() : '';
+    if (!AFFILIATION_ID_RE.test(rawAff)) {
+      fields.affiliation_id =
+        'Affiliation ID must be 2 to 50 characters (letters, digits, spaces, ., /, _, -)';
+    } else {
+      affiliationId = rawAff;
+    }
+  }
+
   if (Object.keys(fields).length > 0) {
     throw new AppError(400, 'VALIDATION_ERROR', 'Validation failed', fields);
   }
@@ -46,6 +72,9 @@ export function validateRegisterBody(body) {
     username: rawUsername,
     full_name: rawFullName,
     password: rawPassword,
+    role,
+    organisation_name: organisationName,
+    affiliation_id: affiliationId,
   };
 }
 

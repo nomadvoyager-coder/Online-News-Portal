@@ -108,7 +108,17 @@ export function PublisherQueuePage() {
                         </Link>
                       </td>
                       <td className="desk-row-meta">
-                        {item.author?.full_name || '—'}
+                        <div>{item.author?.full_name || '—'}</div>
+                        {item.author?.organisation_name ? (
+                          <div className="desk-row-note" data-testid="review-author-organisation">
+                            {item.author.organisation_name}
+                          </div>
+                        ) : null}
+                        {item.author?.affiliation_id ? (
+                          <div className="desk-row-note" data-testid="review-author-id">
+                            ID: {item.author.affiliation_id}
+                          </div>
+                        ) : null}
                       </td>
                       <td className="desk-row-meta">
                         {item.category?.name || '—'}

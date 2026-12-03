@@ -6,7 +6,7 @@ import { getPostLoginPath } from '../auth/RouteGuards.jsx';
 import { ErrorBanner } from '../components/ErrorBanner.jsx';
 import { GoogleSignInSection } from '../components/GoogleSignInSection.jsx';
 import { useToast } from '../components/Toast.jsx';
-import { BUTTON_LABELS } from '../labels.js';
+import { BUTTON_LABELS, ROLE_LABELS } from '../labels.js';
 
 export function RegisterPage() {
   const [searchParams] = useSearchParams();
@@ -14,13 +14,18 @@ export function RegisterPage() {
   const { loginWithSession } = useAuth();
   const { showToast } = useToast();
 
+  const [role, setRole] = useState('reader');
   const [username, setUsername] = useState('');
   const [fullName, setFullName] = useState('');
+  const [organisationName, setOrganisationName] = useState('');
+  const [affiliationId, setAffiliationId] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [bannerError, setBannerError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
+
+  const isJournalist = role === 'journalist';
 
   const nextParam = searchParams.get('next');
   const loginHref = nextParam
@@ -45,13 +50,19 @@ export function RegisterPage() {
 
     setBusy(true);
     try {
+      const payload = {
+        username,
+        full_name: fullName,
+        password,
+        role,
+      };
+      if (isJournalist) {
+        payload.organisation_name = organisationName;
+        payload.affiliation_id = affiliationId;
+      }
       const data = await apiFetch('/api/auth/register', {
         method: 'POST',
-        body: {
-          username,
-          full_name: fullName,
-          password,
-        },
+        body: payload,
         skipAuthRedirect: true,
       });
       loginWithSession(data.token, data.user);
@@ -77,7 +88,39 @@ export function RegisterPage() {
     <section className="auth-shell">
       <div className="desk-panel auth-card">
         <h1 className="page-heading">Create account</h1>
-        <p className="auth-role-note">Accounts created here are Reader accounts.</p>
+
+        <div
+          className="auth-role-group"
+          role="radiogroup"
+          aria-label="Account type"
+        >
+          <button
+            type="button"
+            role="radio"
+            aria-checked={role === 'reader'}
+            className={`auth-role-option${role === 'reader' ? ' is-selected' : ''}`}
+            onClick={() => setRole('reader')}
+            data-testid="register-role-reader"
+          >
+            {ROLE_LABELS.reader}
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={role === 'journalist'}
+            className={`auth-role-option${role === 'journalist' ? ' is-selected' : ''}`}
+            onClick={() => setRole('journalist')}
+            data-testid="register-role-journalist"
+          >
+            {ROLE_LABELS.journalist}
+          </button>
+        </div>
+
+        <p className="auth-role-note">
+          {isJournalist
+            ? 'Your articles are reviewed by the Publisher before they appear.'
+            : 'Accounts created here are Reader accounts.'}
+        </p>
 
         <ErrorBanner message={bannerError} />
 
@@ -134,6 +177,70 @@ export function RegisterPage() {
               </div>
             ) : null}
           </div>
+
+          {isJournalist ? (
+            <>
+              <div className="field">
+                <label htmlFor="register-organisation" className="field-label">
+                  Organisation name
+                </label>
+                <input
+                  id="register-organisation"
+                  type="text"
+                  className={`input${fieldErrors.organisation_name ? ' input-error' : ''}`}
+                  value={organisationName}
+                  onChange={(e) => setOrganisationName(e.target.value)}
+                  maxLength={150}
+                  aria-describedby={
+                    fieldErrors.organisation_name
+                      ? 'register-organisation-hint register-organisation-error'
+                      : 'register-organisation-hint'
+                  }
+                  aria-invalid={Boolean(fieldErrors.organisation_name)}
+                  data-testid="register-organisation"
+                />
+                <span id="register-organisation-hint" className="field-hint">
+                  2 to 150 characters
+                </span>
+                {fieldErrors.organisation_name ? (
+                  <div id="register-organisation-error" className="field-error" role="alert">
+                    <span className="field-error-badge" aria-hidden="true">!</span>
+                    <span>{fieldErrors.organisation_name}</span>
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="field">
+                <label htmlFor="register-affiliation" className="field-label">
+                  Affiliation ID
+                </label>
+                <input
+                  id="register-affiliation"
+                  type="text"
+                  className={`input${fieldErrors.affiliation_id ? ' input-error' : ''}`}
+                  value={affiliationId}
+                  onChange={(e) => setAffiliationId(e.target.value)}
+                  maxLength={50}
+                  aria-describedby={
+                    fieldErrors.affiliation_id
+                      ? 'register-affiliation-hint register-affiliation-error'
+                      : 'register-affiliation-hint'
+                  }
+                  aria-invalid={Boolean(fieldErrors.affiliation_id)}
+                  data-testid="register-affiliation"
+                />
+                <span id="register-affiliation-hint" className="field-hint">
+                  2 to 50 characters: letters, numbers, spaces, . / _ -
+                </span>
+                {fieldErrors.affiliation_id ? (
+                  <div id="register-affiliation-error" className="field-error" role="alert">
+                    <span className="field-error-badge" aria-hidden="true">!</span>
+                    <span>{fieldErrors.affiliation_id}</span>
+                  </div>
+                ) : null}
+              </div>
+            </>
+          ) : null}
 
           <div className="field">
             <label htmlFor="register-password" className="field-label">
@@ -199,10 +306,12 @@ export function RegisterPage() {
           </button>
         </form>
 
-        <GoogleSignInSection
-          onSuccess={redirectAfterAuth}
-          onError={(msg) => setBannerError(msg)}
-        />
+        {!isJournalist ? (
+          <GoogleSignInSection
+            onSuccess={redirectAfterAuth}
+            onError={(msg) => setBannerError(msg)}
+          />
+        ) : null}
 
         <p className="auth-switch">
           Already have an account?{' '}

@@ -1,0 +1,277 @@
+================================================================================
+N.E.W.S (NORTH. EAST. WEST. SOUTH.) - ONLINE NEWS PORTAL PROTOTYPE
+DETAILED IMPLEMENTATION & STATUS REPORT
+Date: 2026-12-02
+Repository: /Users/mdshagillakhtar/Developer/NEWS
+GitHub Remote: https://github.com/nomadvoyager-coder/Online-News-Portal.git
+Branch / Head Commit: main @ 424895a (pushed to origin/main)
+Live Local Preview: http://localhost:3000
+================================================================================
+
+1. EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+The N.E.W.S (North. East. West. South.) online news portal prototype has been
+designed, implemented, reviewed, built, tested, committed, and pushed to GitHub.
+All 26 in-scope backend API endpoints, the SQLite schema and deterministic seed
+data, the automatic 6-step comment moderation filter, and all 12 responsive React
+frontend screens (including 6 custom editorial SVG illustrations) are complete.
+
+All automated builds and tests pass after the final edit:
+- Production frontend build (npm run build): PASSED (60 modules, 204ms)
+- Backend test suite (Vitest + Supertest): 6 files, 78/78 tests PASSED
+- Frontend test suite (Vitest + Testing Library): 2 files, 10/10 tests PASSED
+- Total automated tests passing: 88/88
+
+What remains before final demo/submission is primarily human deployment &
+external configuration (Milestone D1: Google Cloud Console Client ID, cloud
+hosting + hosted URL in README.md) and your manual browser walkthrough of the
+5-minute demo script and phone/tablet/desktop visual checks (since headless
+Chrome/Playwright is not installed on this machine to auto-capture screenshots).
+
+
+2. WHAT HAS BEEN CREATED AND HOW IT WAS BUILT
+--------------------------------------------------------------------------------
+
+2.1 Repository Structure & Specification Organization
+- Frozen specification copied into docs/design/ (00-INDEX.md through
+  09-comment-filter.md, PRD.md) with local-only reference PNGs placed in
+  docs/design/reference/ (gitignored).
+- Agent rules and prompts placed in AGENTS.md, .agents/rules/onp.md, and
+  docs/prompts/ (BACKEND.md, FRONTEND.md).
+- Design doc and implementation plan recorded in:
+  - docs/superpowers/specs/2026-12-02-news-portal-design.md
+  - docs/superpowers/plans/2026-12-02-news-portal.md
+- Root configuration files created:
+  - package.json (root scripts: setup, dev, build, start, test, seed:reset)
+  - .gitignore (excludes node_modules, .env, data/, *.sqlite, dist, .DS_Store,
+    docs/design/reference/, .superpowers/)
+  - .env.example (11 documented environment variables)
+  - .nvmrc (24.14.1)
+  - README.md (prerequisites, setup, env, run, seed accounts, tests, structure,
+    Google setup note, comment filter source/date note, known limitations)
+- Progress and test documentation created:
+  - docs/progress/BACKEND.md
+  - docs/progress/FRONTEND.md
+  - docs/progress/TESTING.md
+  - docs/test/TEST_CASES.md
+
+2.2 Backend (/backend - Node.js v24.14.1, ES Modules, Express, SQLite)
+- Exact dependency pinning in backend/package.json and backend/package-lock.json
+  (express, better-sqlite3, bcryptjs, jsonwebtoken, google-auth-library, dotenv,
+  vitest, supertest). Verified npm ci and better-sqlite3 prebuilt binary loading
+  on Node v24.14.1.
+- Disallowed packages avoided: no CORS package, helmet, rate limiting, ORMs.
+- Architecture strictly follows routes -> services -> repositories mapped to
+  the DFD processes (0.1 to 0.5):
+
+  A. Database & Seeding (backend/src/db/)
+  - schema.sql: Byte-for-byte copy of docs/design/03-schema.sql.
+  - connection.js: Enables PRAGMA foreign_keys = ON on every connection,
+    resolves relative DB_PATH against repoRoot (while preserving :memory: for
+    tests), and runs schema initialization.
+  - seed.js: Automatically seeds only when the users table is empty. Creates:
+    * 5 demo accounts (bcrypt cost 10; production password env/random-log rules):
+      1. rahul_sen (journalist)
+      2. meera_das (journalist)
+      3. editor_anita (publisher)
+      4. reader_asha (reader)
+      5. reader_imran (reader)
+    * 8 categories in exact order (1..8): India, World, Politics, Business,
+      Technology, Sports, Entertainment, Health.
+    * 12 articles across all states (1-6 published, 7-8 pending, 9 draft,
+      10 rejected with review_note, 11 modification_required with review_note,
+      12 soft-deleted), tags, and deterministic relative timestamps.
+    * Interactions (likes, comments, shares) on published articles 1-3.
+  - seedReset.js: Deletes SQLite file and reseeds; refuses to run when
+    NODE_ENV=production.
+
+  B. Middleware, Config & Utilities (backend/src/config/, middleware/, utils/)
+  - env.js: Loads root .env; in production refuses startup if JWT_SECRET is
+    missing, shorter than 32 chars, or still the placeholder.
+  - auth.js: requireAuth (401 on missing/invalid/expired JWT), optionalAuth
+    (ignores bad/expired tokens on public routes and treats caller as Guest),
+    requireRole(...roles) (403 FORBIDDEN).
+  - errorHandler.js & errors.js: AppError(status, code, message, fields)
+    formatted consistently; malformed JSON and >200 KB payloads mapped to
+    400 VALIDATION_ERROR; unknown errors mapped to 500 INTERNAL_ERROR without
+    stack traces.
+  - validate.js & time.js: Field validation matching 04-api-contract.md rules,
+    parsePositiveIntId (non-numeric/non-positive -> 404), ISO-8601 UTC helper.
+  - app.js & server.js: Single-line request logging (method, path without query,
+    status, ms; never logs passwords, tokens, Google credentials, or comment
+    text); JSON 404 for unknown /api/*; serves frontend/dist and SPA index.html
+    fallback for non-/api GET/HEAD routes in production/when built.
+
+  C. Implemented API Endpoints (26 total; subscriptions 4.6 excluded per spec)
+  - Auth & Utility (userManagement.js, userRepository.js, routes/auth.js):
+    * A1 POST /api/auth/register (Reader only, 409 USERNAME_TAKEN)
+    * A2 POST /api/auth/login (200 JWT 8h, 401 INVALID_CREDENTIALS)
+    * A3 GET /api/auth/me (200 { user }, never returns password_hash or email)
+    * A4 GET /api/health (200 { status: "ok" })
+    * A5 POST /api/auth/google (google-auth-library verifyIdToken, requires
+      email_verified === true, lookup by google_sub only, transactional Reader
+      provisioning, 503 GOOGLE_NOT_CONFIGURED when GOOGLE_CLIENT_ID unset)
+    * A6 GET /api/auth/config (returns google_enabled and google_client_id)
+  - Public (newsSearch.js, routes/public.js):
+    * P1 GET /api/categories
+    * P2 GET /api/articles (published only; category_id, q up to 5 whitespace
+      terms with %/_ escaping, sort=latest|trending, deterministic tie-breakers,
+      excerpt rule)
+    * P3 GET /api/articles/:id (404 for non-published even for author; includes
+      liked_by_me for authenticated Reader)
+    * P4 GET /api/articles/:id/comments (404 checked before pagination 400;
+      descending order)
+  - Reader Interactions (interactions.js, interactionRepository.js,
+    routes/interactions.js):
+    * I1 POST /api/articles/:id/like (Reader only, transactional toggle)
+    * I2 POST /api/articles/:id/comments (Reader only, filtered via commentFilter)
+    * I3 POST /api/articles/:id/share (Reader only, increments count + share_url)
+    * Auth middleware applied per route so unknown /api/articles/* subroutes
+      return 404 NOT_FOUND instead of 401/403.
+  - Journalist (articleManagement.js, articleRepository.js, routes/journalist.js):
+    * J1 POST /api/journalist/articles (create Draft + tags in transaction)
+    * J2 GET /api/journalist/articles (own articles excluding deleted; status
+      filter, updated_at DESC)
+    * J3 GET /api/journalist/articles/:id (ownership checked)
+    * J4 PUT /api/journalist/articles/:id (Draft or Changes requested only;
+      replaces tags in same transaction)
+    * J5 POST /api/journalist/articles/:id/submit (Draft/Changes requested ->
+      Pending)
+    * J6 POST /api/journalist/articles/:id/recall (Pending -> Draft)
+    * J7 DELETE /api/journalist/articles/:id (soft delete from any non-deleted
+      state)
+  - Publisher (publication.js, routes/publisher.js):
+    * R1 GET /api/publisher/queue (Pending articles, oldest submitted_at ASC)
+    * R2 GET /api/publisher/articles/:id (Pending or Published only, else 404)
+    * R3 POST /api/publisher/articles/:id/accept (Pending -> Published)
+    * R4 POST /api/publisher/articles/:id/reject (Pending -> Rejected, reason
+      5-1000 chars)
+    * R5 POST /api/publisher/articles/:id/request-changes (Pending ->
+      modification_required, comment 5-1000 chars)
+    * R6 DELETE /api/publisher/articles/:id (Published -> Deleted, soft delete)
+  - All state transitions (T1-T11) execute as single atomic conditional UPDATEs
+    (... WHERE article_id = ? AND status IN (...)) returning 409 INVALID_STATE
+    when 0 rows change, and following the 401 -> 403 -> 404 -> 403 -> 409 -> 400
+    check order.
+
+  D. Comment Filter (backend/src/services/commentFilter.js, config/bannedWords.js)
+  - Implements all 6 normalization steps from 09-comment-filter.md:
+    NFKC + lowercase + zero-width strip, look-alike replacement, spaced-letter
+    joining, wildcard (* / #) matching, repeated-letter collapsing, and
+    whole-word/whole-phrase matching.
+  - Handles punctuation-edge bypasses (e.g., "idiot!", "@sshole!", "$hit!")
+    and curated bannedWords list (starter English/Hinglish/Bengali + vetted
+    LDNOOBW entries) without blocking news/crime terms ("rape", "scam",
+    "sexual assault") or normal words ("as", "but", "Scunthorpe", "Niger").
+  - Supports MILD_FILTER_ENABLED=true/false (default false).
+
+2.3 Frontend (/frontend - React, React Router, Vite)
+- Exact dependency pinning in frontend/package.json and package-lock.json
+  (react, react-dom, react-router-dom, @fontsource-variable/inter,
+  @fontsource/instrument-serif, @fontsource/poppins, vite, vitest,
+  @testing-library/react, @testing-library/jest-dom, jsdom).
+- Zero UI kits, zero CSS frameworks, zero icon libraries (inline SVGs in
+  Icons.jsx), zero Redux, zero dangerouslySetInnerHTML.
+- Design System (frontend/src/styles/):
+  - tokens.css: Exact palette (--paper #e9e5dc, --paper-light #f2efe8,
+    --paper-shade #ddd8cc, --ink #16140f, --ink-soft #4a463e, --crimson #b3122b,
+    --blush #f1d9d3, status chip tokens, --grain SVG data URI) and only 3 font
+    families (--font-display Instrument Serif, --font-ui Inter, --font-accent
+    Poppins). Zero hard-coded hex colors outside tokens.css.
+  - base.css: Newsprint background, desktop 12-column .sheet rhythm (1240px max),
+    focus-visible crimson outline, front-page masthead load animation with
+    prefers-reduced-motion support.
+  - components.css & pages.css: Unified header band (date | N.E.W.S + tagline |
+    Log in / Register), double rule, sticky category nav with search toggle,
+    accessible focus-trapped Drawer, Toast, ConfirmDialog (bottom sheet <768px),
+    ErrorBanner, Skeleton, responsive tables-to-cards (<768px), drop-cap with
+    display: flow-root, single-article hero layout (.hero-grid--single), and
+    mobile fixed bottom interaction bar.
+- Seed Illustrations (frontend/public/seed-images/seed-1.svg to seed-6.svg):
+  - 6 custom 1200x675 editorial woodcut/halftone SVGs (<=20 KB each, no text,
+    no external references).
+- All 12 Screens Implemented:
+  - S1 FrontPage.jsx (/)
+  - S2 SearchPage.jsx (/search)
+  - S3 ArticlePage.jsx (/article/:id, AM-15 image vs link + halftone fallback,
+    role-variant interaction bar, comments with 500-char counter & Load more,
+    Publisher Delete)
+  - S4 LoginPage.jsx (/login, GoogleSignInSection gated by /api/auth/config)
+  - S5 RegisterPage.jsx (/register)
+  - S6 JournalistDashboard.jsx (/journalist, status tabs, action buttons)
+  - S7 ArticleEditorPage.jsx (/journalist/new, tag chips, safe submit failure)
+  - S8 JournalistArticlePage.jsx (/journalist/articles/:id, broadsheet preview
+    + feedback box)
+  - S9 ArticleEditorPage.jsx (/journalist/articles/:id/edit)
+  - S10 PublisherQueuePage.jsx (/publisher, oldest-first paginated queue)
+  - S11 PublisherReviewPage.jsx (/publisher/articles/:id, sticky action bar,
+    Accept confirm, Reject/Request changes reason modal)
+  - S12 NotFoundPage.jsx (*)
+- Global state & guards: api.js (relative /api, onp_token, typed ApiError,
+  token-gated 401 session expiry redirect), AuthContext.jsx (A3 session restore
+  on boot), RouteGuards.jsx (RequireRole, GuestOnly, open-redirect-safe
+  getPostLoginPath), labels.js (exact terms from 00-INDEX.md).
+
+
+3. WHAT IS STILL LEFT / REQUIRED FOR THE PROTOTYPE
+--------------------------------------------------------------------------------
+
+3.1 Milestone D1: Deployment & External Configuration (Human Action Required)
+- Google Sign-In Console Setup (optional for prototype, required if demoing FR-1.5):
+  * Create/configure an OAuth 2.0 Web Client ID in Google Cloud Console with
+    authorized JavaScript origins (http://localhost:3000, http://localhost:5173,
+    and your production URL).
+  * Set GOOGLE_CLIENT_ID=<your-client-id> in .env and restart the server.
+  * Until set, password login works normally and the Google button stays hidden.
+- Production Hosting & README Update:
+  * Deploy the repository as a single Node service (build command: npm run setup
+    && npm run build; start command: npm start).
+  * Configure production environment variables on the host: NODE_ENV=production,
+    JWT_SECRET (at least 32 non-placeholder characters), PUBLIC_BASE_URL (your
+    hosted HTTPS URL), and optionally SEED_JOURNALIST_PASSWORD,
+    SEED_PUBLISHER_PASSWORD, SEED_READER_PASSWORD.
+  * Update the "Hosted URL" section in README.md once deployed.
+
+3.2 Manual Browser Verification & Screenshots (Recommended Before Submission)
+- Responsive Screenshot Capture (08-visual-design.md section 17):
+  * Headless Chrome/Playwright was not installed on this host, so automated
+    pixel screenshots in docs/progress/screens/ were not generated.
+  * You should visually check the front page, article page, login, My articles,
+    review queue, and review article screens at mobile (360px/390px), tablet
+    (768px), and desktop (1024px/1440px) in your browser and confirm zero
+    horizontal scroll and clean mobile bottom-bar/drawer behavior.
+- 5-Minute Demo Script Walkthrough (PRD.md section 6):
+  * Step 1: Guest front page, category filter, search "coding", open article 1.
+  * Step 2: Try to like as Guest -> prompted to log in.
+  * Step 3: Log in as reader_asha (Reader@123) -> like, comment (also test a
+    banned word rejection), share (link copied).
+  * Step 4: Log out, log in as rahul_sen (Journalist@123) -> create article,
+    submit for review.
+  * Step 5: Log in as editor_anita (Publisher@123) -> request changes on
+    article 7 with a reason; accept the new article.
+  * Step 6: Back as rahul_sen -> view feedback, edit and resubmit article 11.
+  * Step 7: Show a Reader visiting /publisher -> access denied.
+  * Step 8: Show the portal on a phone-sized window (360px-390px).
+
+3.3 Deliberate Prototype Limitations & Minor Polish Backlog (Optional)
+- Deliberate Spec Limitations (documented in 01-requirements.md and README.md):
+  * Subscriptions (FR-6.1 to FR-6.4) and journalist engagement counts (FR-2.5)
+    are specified as Won't and intentionally not implemented (subscriptions
+    table exists in schema.sql only for SRS completeness).
+  * JWT stored in localStorage (onp_token); no rate limiting; romanized-only
+    banned-word filter (Devanagari/Bengali scripts not filtered); SQLite data
+    resets on ephemeral free-hosting restarts (seed rebuilds initial state).
+- Optional Minor Cleanup Items (non-blocking):
+  * JournalistDashboard / PublisherQueuePage: if the last row on page >= 2 is
+    deleted, automatically stepping back to page - 1 would avoid showing an
+    empty page 2.
+  * commentFilter.js: because "niger" was excluded from collapsedSingleWords to
+    prevent false positives on the country name Niger, repeated-letter variants
+    like "niigger" are not caught (exact "nigger", "nigg3r", "n*gger" are caught).
+  * Repo hygiene: docs/superpowers/.DS_Store is tracked in git; original files/
+    and files.zip remain untracked in the root directory if you wish to remove
+    them after verifying docs/design/.
+  * docs/progress/FRONTEND.md: F3 summary line still mentions the earlier 82
+    test count prior to the 6 new tests added in later fixes (current total is
+    88/88 passing).
+================================================================================
